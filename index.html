@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<!-- Política de segurança: só carrega o que vem do próprio site. Sem scripts
+     embutidos (nenhum onclick no HTML) nem de terceiros; ver docs/SEGURANCA.md.
+     "file:" permite abrir o index.html direto do disco. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; font-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Processador de GMs</title>
+<!-- xlsx-js-style 1.2.0 (fork do SheetJS com estilos de célula), copiado para o
+     repositório: assets/vendor/xlsx-js-style (licença Apache-2.0 na pasta). -->
+<script src="assets/vendor/xlsx-js-style/xlsx.bundle.js?v=1.11.1"></script>
+<link rel="icon" type="image/svg+xml" href="assets/img/marca-app.svg?v=1.11.1">
+<link rel="stylesheet" href="assets/css/estilos.css?v=1.11.1">
+</head>
+<body>
+<header class="m3-appbar" id="appbar">
+  <div class="m3-appbar-inner">
+    <img class="app-marca" src="assets/img/marca-app.svg?v=1.11.1" alt="">
+    <div>
+      <h1>Processador de GMs</h1>
+      <div class="sub">Comitê de Mudanças</div>
+    </div>
+    <div class="appbar-spacer"></div>
+    <time class="hoje-data" id="hojeData" title="Data de hoje"></time>
+    <span class="versao" id="appVersao"></span>
+    <button class="m3-btn m3-btn-icon" id="themeToggle" data-acao="tema" title="Alternar tema claro/escuro" aria-label="Alternar tema">🌙</button>
+  </div>
+</header>
+
+<div class="container">
+<div class="layout">
+
+<!-- ════════════ COLUNA PRINCIPAL: enviar o arquivo e ver o resultado ════════════ -->
+<main class="col-main">
+
+  <section class="upload-card">
+    <div class="upload-head">
+      <h2>Pauta semanal do Comitê de Mudanças</h2>
+      <p>Envie a exportação do SIGMD — datas corrigidas, times classificados e sobreaviso aplicado. Tudo fica no seu navegador.</p>
+    </div>
+    <div class="dropzone" id="dropzone">
+      <img class="drop-icon" src="assets/img/icones/documento.svg?v=1.11.1" alt="">
+      <div class="drop-title">Arraste o arquivo de GMs aqui</div>
+      <div class="drop-sub">.xml · .xlsx · .xls · .csv</div>
+      <button class="m3-btn m3-btn-filled" style="margin-top:16px;" data-acao="abrir-arquivo" data-alvo="fileInput">📁 Selecionar arquivo</button>
+      <input type="file" id="fileInput" accept=".xml,.xlsx,.xls,.csv">
+    </div>
+
+    <div class="extras">
+      <div class="extra-tile" id="dropzoneResp" title="Arraste aqui ou clique para escolher">
+        <img class="extra-ico" src="assets/img/icones/pessoas.svg?v=1.11.1" alt="">
+        <div class="extra-txt">
+          <b>Responsáveis</b> <span class="opc">opcional</span>
+          <small>Login · Nome Completo · Time</small>
+          <div class="extra-status" id="respFileStatus"></div>
+        </div>
+        <button class="m3-btn m3-btn-text extra-btn" data-acao="abrir-arquivo" data-alvo="fileInputResp">Selecionar</button>
+        <input type="file" id="fileInputResp" accept=".xlsx,.xls,.csv,.xml">
+      </div>
+      <div class="extra-tile" id="dropzoneEscala" title="Arraste aqui ou clique para escolher">
+        <img class="extra-ico" src="assets/img/icones/calendario.svg?v=1.11.1" alt="">
+        <div class="extra-txt">
+          <b>Atualizar escala</b> <span class="opc">opcional</span>
+          <small>Planilhas oficiais de Aplicações e/ou Infra — a escala já vem no site</small>
+          <div class="extra-status" id="escalaFileStatus"></div>
+        </div>
+        <button class="m3-btn m3-btn-text extra-btn" data-acao="abrir-arquivo" data-alvo="fileInputEscala">Selecionar</button>
+        <input type="file" id="fileInputEscala" accept=".xlsx,.xls,.csv" multiple>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-bar" id="statusBar">
+    <div class="wavy" id="statusDot" aria-hidden="true">
+      <svg viewBox="0 0 68 12" preserveAspectRatio="none"><path d="M0 6 Q4.25 0 8.5 6 T17 6 T25.5 6 T34 6 T42.5 6 T51 6 T59.5 6 T68 6"/></svg>
+    </div>
+    <span class="status-check">✓</span>
+    <span id="statusText">Processando…</span>
+  </div>
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- ═══ 4. RESULTADOS ═══ -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card c1"><div class="stat-label">Total lidas</div><div class="stat-value" id="cTotal">0</div></div>
+    <div class="stat-card c2"><div class="stat-label">Exportadas</div><div class="stat-value" id="cExport">0</div></div>
+    <div class="stat-card c3"><div class="stat-label">Canceladas</div><div class="stat-value" id="cCancel">0</div></div>
+    <div class="stat-card c4"><div class="stat-label">Sem responsável</div><div class="stat-value" id="cNoResp">0</div></div>
+  </div>
+
+  <section class="m3-card chart-section section-gap" id="chartSection">
+    <div class="card-head"><img class="ico-img" src="assets/img/icones/pessoas.svg?v=1.11.1" alt=""><h2>GMs por time responsável</h2></div>
+    <div class="chart-bars" id="chartBars"></div>
+  </section>
+
+  <section class="m3-card resp-section section-gap" id="respSection">
+    <div class="section-label">Combinações de responsável</div>
+    <div class="resp-grid" id="respGrid"></div>
+    <div id="paBanner" style="margin-top:16px;"></div>
+  </section>
+
+  <section class="m3-card resp-section section-gap" id="whySection">
+    <div class="card-head">
+      <img class="ico-img" src="assets/img/icones/busca.svg?v=1.11.1" alt="">
+      <h2>Por que cada time foi atribuído</h2>
+      <p class="hint">Sinais que originaram a classificação, do mais confiável ao menos.</p>
+    </div>
+    <div class="why-list" id="whyList"></div>
+  </section>
+
+  <section class="preview-section section-gap" id="previewSection">
+    <div class="section-header">
+      <div class="section-title"><img class="ico-img" src="assets/img/icones/documento.svg?v=1.11.1" alt=""> Prévia <span class="badge" id="badgeCount">0 registros</span></div>
+      <div id="filterBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nº GM</th><th>Assunto</th><th>Descrição</th><th>Solicitante</th>
+            <th>Resp.Técnico</th><th>Contato</th><th>Data Solic.</th>
+            <th>Prev.Início</th><th>Prev.Fim</th><th>Duração</th>
+            <th>Situação</th><th>Categoria</th><th>Responsável</th>
+            <th>Obs. Técnicas</th>
+            <th>Sistemas</th><th>Demanda</th><th>Agrupamento</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ 5. E-MAIL ═══ -->
+  <section class="m3-card email-panel section-gap" id="emailPanel">
+    <div class="email-panel-header">
+      <div class="email-panel-title" style="display:flex;align-items:center;gap:10px;"><img class="ico-img" src="assets/img/icones/email.svg?v=1.11.1" alt=""> Template de e-mail — GMs da semana</div>
+      <button class="m3-btn m3-btn-tonal" data-acao="email-atualizar">🔄 Atualizar prévia</button>
+    </div>
+    <div class="email-fields">
+      <div class="field-group"><div class="field-label">Data do envio</div><input class="field-input" id="ef_dataEnvio" placeholder="segunda-feira, 16/03/2026"></div>
+      <div class="field-group"><div class="field-label">Período da semana</div><input class="field-input" id="ef_periodo" placeholder="17/03 até 24/03"></div>
+      <div class="field-group"><div class="field-label">Analista Aplicação (Transferência)</div><input class="field-input" id="ef_analistaApp" placeholder="Nome do analista"></div>
+      <div class="field-group"><div class="field-label">Analista M365/AD</div><input class="field-input" id="ef_analistaM365" placeholder="Nome do analista"></div>
+      <div class="field-group"><div class="field-label">Analista Citrix</div><input class="field-input" id="ef_analistaCitrix" placeholder="Nome do analista"></div>
+    </div>
+    <div class="sob-section">
+      <div class="sob-title"><img class="ico-inline" src="assets/img/icones/relogio.svg?v=1.11.1" alt="">Sobreavisos — Infraestrutura (turnos da semana)</div>
+      <div class="sob-rows" id="sobRows"></div>
+      <button class="m3-btn m3-btn-outlined" style="margin-top:12px;min-height:36px;font-size:13px;" data-acao="email-add-turno">+ Adicionar turno</button>
+    </div>
+    <div class="email-preview-wrap">
+      <div class="email-preview-label">Prévia do corpo do e-mail</div>
+      <div class="email-preview" id="emailPreview">Preencha os campos acima e clique em "Atualizar prévia"…</div>
+      <div class="email-actions">
+        <button class="m3-btn m3-btn-tonal" data-acao="email-baixar">⬇️ Baixar .txt</button>
+        <button class="m3-btn m3-btn-outlined" data-acao="email-copiar">📋 Copiar texto</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ════════════ COLUNA LATERAL: contexto da semana ════════════ -->
+<aside class="col-side">
+
+  <!-- Ciclo de GMs (semana de referência) -->
+  <section class="side-card" id="weekPanel">
+    <div class="side-head">
+      <img class="side-ico" src="assets/img/icones/relogio.svg?v=1.11.1" alt="">
+      <h2>Ciclo de GMs</h2>
+      <div class="ciclo-nav">
+        <button type="button" class="icon-btn" data-acao="ciclo-anterior" title="Ciclo anterior" aria-label="Ciclo anterior">‹</button>
+        <button type="button" class="pill-btn" data-acao="ciclo-atual" title="Voltar ao ciclo de hoje">Hoje</button>
+        <button type="button" class="icon-btn" data-acao="ciclo-proximo" title="Próximo ciclo" aria-label="Próximo ciclo">›</button>
+      </div>
+    </div>
+    <div class="ciclo-resumo" id="cicloResumo" aria-live="polite"></div>
+
+    <label class="m3-switch compacto">
+      <input type="checkbox" id="filtroSemana">
+      <span class="track"><span class="thumb"></span></span>
+      <span class="txt">Só GMs deste ciclo
+        <small>Descarta as que começam fora do ciclo (com horários).</small>
+      </span>
+    </label>
+    <div id="weekDetected" style="display:none;"></div>
+    <div class="week-warn" id="weekWarn"></div>
+
+    <details class="ciclo-config">
+      <summary>Ajustar ciclo</summary>
+      <div class="ciclo-campos">
+        <label class="m3-field dense"><input type="date" id="semanaIni" min="2020-01-01" max="2099-12-31"><span>Início</span></label>
+        <label class="m3-field dense"><input type="time" id="horaIni"><span>Hora</span></label>
+        <label class="m3-field dense"><input type="date" id="semanaFim" min="2020-01-01" max="2099-12-31"><span>Fim</span></label>
+        <label class="m3-field dense"><input type="time" id="horaFim"><span>Hora</span></label>
+      </div>
+      <p><b>Reunião em outro dia só nesta semana?</b> Mude o início — o fim vai para o próximo ciclo e aparece "semana especial".</p>
+      <p><b>Mudou de vez?</b> Novo padrão, guardado neste navegador:</p>
+      <div class="ciclo-padrao">
+        <label class="m3-field dense"><select id="cicloDia"></select><span>Dia da reunião</span></label>
+        <label class="m3-field dense"><input type="time" id="cicloHoraIni"><span>Início</span></label>
+        <label class="m3-field dense"><input type="time" id="cicloHoraFim"><span>Fim</span></label>
+      </div>
+      <div class="ciclo-padrao-acoes">
+        <button type="button" class="m3-btn m3-btn-tonal ciclo-btn" data-acao="ciclo-salvar-padrao">Salvar padrão</button>
+        <button type="button" class="m3-btn m3-btn-text ciclo-btn" data-acao="ciclo-restaurar-padrao">Voltar para terça</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- Avisos -->
+  <section class="side-card" id="avisosPanel" aria-live="polite">
+    <div class="side-head">
+      <img class="side-ico" src="assets/img/icones/mensagem.svg?v=1.11.1" alt="">
+      <h2>Avisos</h2>
+      <span class="side-badge" id="avisosContagem"></span>
+    </div>
+    <div id="avisosLista"></div>
+  </section>
+
+  <!-- Sobreaviso -->
+  <section class="side-card" id="sitrePanel">
+    <div class="side-head">
+      <img class="side-ico" src="assets/img/icones/pessoas.svg?v=1.11.1" alt="">
+      <h2>Sobreaviso</h2>
+      <span class="side-badge transf" id="sobreavisoTransf"></span>
+    </div>
+    <div id="sobreavisoResumo"></div>
+    <button type="button" class="m3-btn m3-btn-text ver-mais" data-acao="abrir-escala">Ver escala completa ›</button>
+    <div class="sitre-scales" style="display:none;"></div>
+  </section>
+
+</aside>
+</div><!-- .layout -->
+</div>
+
+<!-- ═══ JANELA: escala de sobreaviso completa ═══ -->
+<dialog class="m3-dialog" id="dlgEscala" aria-labelledby="dlgEscalaTitulo">
+<div class="dialog-corpo">
+  <div class="dialog-head">
+    <h2 id="dlgEscalaTitulo">Escala de sobreaviso do ciclo</h2>
+    <button type="button" class="icon-btn" data-acao="fechar-dialogo" aria-label="Fechar">✕</button>
+  </div>
+  <div class="sched-scroll" id="scheduleInfo" style="display:none;"></div>
+  <p class="dialog-nota"><img class="ico-inline" src="assets/img/icones/ideia.svg?v=1.11.1" alt="">Os analistas e o time da Transferência vêm da escala do site (ou da planilha enviada) para os dias do ciclo. Por política da empresa, só nome e um sobrenome.</p>
+</div>
+</dialog>
+
+<!-- ═══ BARRA DE AÇÕES FLUTUANTE ═══ -->
+<div class="m3-toolbar actions" id="actions">
+  <button class="m3-btn m3-fab" data-acao="baixar-planilha" title="Baixar a planilha processada">⬇️<span class="lbl">Baixar planilha</span></button>
+  <button class="m3-btn m3-btn-tonal" data-acao="baixar-ata" title="Baixar a ata em Word">📄<span class="lbl">Ata (.doc)</span></button>
+  <button class="m3-btn m3-btn-tonal" data-acao="email" title="Montar o e-mail da semana">✉️<span class="lbl">E-mail</span></button>
+  <button class="m3-btn m3-btn-text" id="btnReprocess" data-acao="reprocessar" title="Reaplica escala e semana de referência sem reenviar o arquivo">🔄<span class="lbl">Reprocessar</span></button>
+  <button class="m3-btn m3-btn-text" data-acao="novo-arquivo" title="Começar de novo com outro arquivo">↩️<span class="lbl">Novo arquivo</span></button>
+</div>
+
+<script src="assets/js/versao.js?v=1.11.1"></script>
+<script src="assets/js/util/texto.js?v=1.11.1"></script>
+<script src="assets/js/config/colunas.js?v=1.11.1"></script>
+<script src="assets/js/motores/responsaveis.js?v=1.11.1"></script>
+<script src="assets/js/motores/observacoes-tecnicas.js?v=1.11.1"></script>
+<script src="assets/js/motores/datas.js?v=1.11.1"></script>
+<script src="assets/js/motores/escala-execucao.js?v=1.11.1"></script>
+<script src="assets/js/ui/formatadores.js?v=1.11.1"></script>
+<script src="assets/js/dados/feriados.js?v=1.11.1"></script>
+<script src="assets/js/motores/calendario.js?v=1.11.1"></script>
+<script src="assets/js/motores/solicitante.js?v=1.11.1"></script>
+<script src="assets/js/dados/escala-sobreaviso.js?v=1.11.1"></script>
+<script src="assets/js/ui/ciclo.js?v=1.11.1"></script>
+<script src="assets/js/sobreaviso.js?v=1.11.1"></script>
+<script src="assets/js/processamento.js?v=1.11.1"></script>
+<script src="assets/js/ui/resultados.js?v=1.11.1"></script>
+<script src="assets/js/ui/avisos.js?v=1.11.1"></script>
+<script src="assets/js/exportacao/planilha.js?v=1.11.1"></script>
+<script src="assets/js/exportacao/ata-word.js?v=1.11.1"></script>
+<script src="assets/js/ui/app.js?v=1.11.1"></script>
+<script src="assets/js/entrada/planilha-responsaveis.js?v=1.11.1"></script>
+<script src="assets/js/entrada/planilha-escala.js?v=1.11.1"></script>
+<script src="assets/js/entrada/leitura-arquivo.js?v=1.11.1"></script>
+<script src="assets/js/exportacao/email.js?v=1.11.1"></script>
+<script src="assets/js/ui/tema.js?v=1.11.1"></script>
+<script src="assets/js/ui/acoes.js?v=1.11.1"></script>
+</body>
+</html>
