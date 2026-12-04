@@ -3,12 +3,12 @@
 // ═══════════════════════════════════════════════════════════════════
 // RESPONSIBILITY ENGINE
 // ═══════════════════════════════════════════════════════════════════
-const TEAM_ORDER = ['Aplicação','Transferência Automática','BI','Sist.Terceiros','Citrix',
+const TEAM_ORDER = ['Aplicação','Transferência Automática','Dados','Sist.Terceiros','Citrix',
                     'Teccom','Infra','Cloud','Redes','Segurança','OT','Banco'];
 
 // Individual team colours for bar chart
 const TEAM_COLORS = {
-  'Aplicação':'#3b82f6','Transferência Automática':'#8b5cf6','BI':'#06b6d4',
+  'Aplicação':'#3b82f6','Transferência Automática':'#8b5cf6','Dados':'#06b6d4',
   'Sist.Terceiros':'#64748b','Citrix':'#f59e0b','Teccom':'#ec4899',
   'Infra':'#6366f1','Cloud':'#22d3ee','Redes':'#10b981',
   'Segurança':'#ef4444','OT':'#f97316','Banco':'#84cc16','—':'#475569',
@@ -70,16 +70,24 @@ function respFromProcessos(raw) {
  */
 function respFromSistema(raw, temProcessos) {
   const found = [];
-  const s = String(raw||'').toLowerCase();
-  if (!s || s==='nan') return found;
+  if (!String(raw||'').trim() || String(raw).toLowerCase()==='nan') return found;
 
-  const itens = parseSistemas(raw);
+  // Sistemas SI/SE são atualizados pela Transferência Automática (SITRE) e
+  // não envolvem o time de Aplicação: as regras abaixo olham só os DEMAIS
+  // sistemas da GM. Aplicação entra se algum outro sistema pedir.
+  const todos = parseSistemas(raw);
+  const itens = todos.filter(i => !_ehSistemaSitre(i));
+  const s = (todos.length
+    ? itens.map(i => i.papel + ': ' + i.nome + (i.codigo ? ' - ' + i.codigo : '') + (i.tipo ? ' (' + i.tipo + ')' : '')).join('\n')
+    : String(raw)).toLowerCase();
+  if (!s.trim()) return found;
   const rotulo = itens.length
     ? 'sistema ' + itens.map(i => i.nome).slice(0,3).join(', ')
     : 'campo Sistemas';
 
+  // BI: responsabilidade do time de Dados
   let temBI = false;
-  if (/\bbi\b/.test(s))                                            { found.push(['BI', rotulo]); temBI = true; }
+  if (/\bbi\b/.test(s))                                            { found.push(['Dados', rotulo]); temBI = true; }
   if (/sofarfat/.test(s))                                           found.push(['Aplicação','sistema SOFARFAT']);
   if (/api atendimento|aplicação web|aplicacao web/.test(s)) found.push(['Aplicação', rotulo]);
   if (/web service/.test(s))                                         found.push(['Aplicação', rotulo]);
@@ -106,18 +114,17 @@ function respFromSistema(raw, temProcessos) {
  *  • Tipo "Aplicativos de Terceiros/Outros" não entra: sistema de
  *    terceiro não passa pelo SITRE (ex.: SIGODPDA).
  */
+// Código sozinho ou seguido de " - 13.000.0020 …" (às vezes o SIGMD anexa
+// observações como "(VERSÃO JÁ IMPLANTADA EM PRODUÇÃO)" depois do tipo).
+const _CODIGO_SITRE = /^(S[IE][A-Z0-9]+)(?:\s+-\s+\d[\d.]*.*)?$/;
+function _ehSistemaSitre(i) {
+  return _CODIGO_SITRE.test(i.nome) && !/terceiros/i.test(i.tipo + ' ' + i.nome);
+}
+
 function sistemasViaSitre(raw) {
-  // Código sozinho ou seguido de " - 13.000.0020 …" (às vezes o SIGMD anexa
-  // observações como "(VERSÃO JÁ IMPLANTADA EM PRODUÇÃO)" depois do tipo).
-  const codigo = /^(S[IE][A-Z0-9]+)(?:\s+-\s+\d[\d.]*.*)?$/;
   const itens = parseSistemas(raw);
   if (itens.length) {
-    const nomes = [];
-    for (const i of itens) {
-      const m = i.nome.match(codigo);
-      if (m && !/terceiros/i.test(i.tipo + ' ' + i.nome)) nomes.push(m[1]);
-    }
-    return [...new Set(nomes)];
+    return [...new Set(itens.filter(_ehSistemaSitre).map(i => i.nome.match(_CODIGO_SITRE)[1]))];
   }
   // Campo fora do padrão "Principal: X - código (tipo)": procura "SICOC - 13.000.0020"
   const achados = [];
@@ -216,18 +223,21 @@ function computeResponsavelDetalhado(row) {
   respFromSistema(row['sistemas'], temProcessos).forEach(add);
   respFromAgrupamento(row['agrupamento']).forEach(add);
 
+  // Sistemas SI/SE já classificam a GM (Transferência Automática): sem
+  // eles, categoria "8 - SISTEMA" devolveria Aplicação pela porta dos fundos.
+  const sitre = sistemasViaSitre(row['sistemas']);
+
   // Os campos acima são estruturados e preenchidos pelo solicitante.
   // Categoria e texto livre só entram quando nenhum deles classificou:
   // como reforço, palavras soltas na descrição geram falsos positivos
   // (um teste de links "SDWAN" não é uma GM de banco de dados).
-  if (fontes.size === 0) respFromCategoria(row['categoria']).forEach(add);
-  if (fontes.size === 0) {
+  if (fontes.size === 0 && !sitre.length) respFromCategoria(row['categoria']).forEach(add);
+  if (fontes.size === 0 && !sitre.length) {
     const texto = String(row['descricao']||'').trim() || String(row['_textoFallback']||'');
     respFromDescricao(texto, new Set()).forEach(add);
   }
 
   // Transferência Automática: uma só por GM, se houver sistema SI/SE.
-  const sitre = sistemasViaSitre(row['sistemas']);
   if (sitre.length) {
     add(['Transferência Automática', 'sistema via SITRE: ' + sitre.slice(0, 4).join(', ') + (sitre.length > 4 ? '…' : '')]);
   }

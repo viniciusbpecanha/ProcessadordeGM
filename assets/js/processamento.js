@@ -257,11 +257,27 @@ function processRows(raw, name) {
     }
     // A Transferência é automática (SITRE): vem do motor de responsáveis
     // como "Transferência Automática", sem nome de analista.
+    // — Regras de responsável exclusivo (motores/regras-especiais.js) —
+    // Substituem a classificação: TELECOM, TNSNAMES, logins exclusivos e
+    // resp. técnico do time Citrix ficam com uma só pessoa ou time.
+    {
+      const loginRT = String(mid['responsavel_tecnico'] || '').trim() || String(mid['responsavel_por_execucao'] || '').trim();
+      const excl = regraExclusiva({
+        login: loginRT, info: loginRT ? lookupResponsavel(loginRT) : null,
+        assunto: mid['assunto'], categoria: mid['categoria'],
+      });
+      if (excl) {
+        entry['Responsável']  = excl.texto;
+        entry['_respFontes']  = [{ time: excl.time, motivos: [excl.motivo] }];
+        entry['_regraEspecial'] = excl.motivo;
+      }
+    }
     // — Observação final: múltiplos responsáveis (depende da coluna Responsável final) —
     {
       const respFinal = String(entry['Responsável']||'').trim();
       // Conta times distintos: "Aplicação + Aplicação: Maria" é um time só.
-      if (timesDoResponsavel(respFinal).length > 1) {
+      // A Transferência Automática não conta: é automática, sem pessoa a alocar.
+      if (timesDoResponsavel(respFinal).filter(t => t !== 'Transferência Automática').length > 1) {
         extraObs.push('Possui múltiplos responsáveis');
       }
       if (extraObs.length > 0) {

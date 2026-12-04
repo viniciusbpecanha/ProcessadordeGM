@@ -66,6 +66,7 @@ então referências entre arquivos funcionam em qualquer sentido.
 | — | `versao.js` | Número da versão exibido no topo e na ata | `APP_VERSAO`, `APP_VERSAO_DATA` |
 | 0 | `util/texto.js` | Busca por palavra inteira e leitura do campo Responsável | `contemTermo`, `timeDoSegmento`, `timesDoResponsavel` |
 | 1 | `config/colunas.js` | Colunas de saída e mapeamento de cabeçalhos | `FINAL_COLS`, `COLUMN_ALIASES`, `REQUIRED_FIELDS`, `DATE_KEYS`, `normKey`, `buildResolver` |
+| 2b | `motores/regras-especiais.js` | Regras de responsável exclusivo do comitê (TELECOM, TNSNAMES, logins exclusivos, Citrix) | `regraExclusiva`, `RESP_EXCLUSIVOS_LOGINS` |
 | 2 | `motores/responsaveis.js` | Classificação de times | `TEAM_ORDER`, `TEAM_COLORS`, `parseSistemas`, `sistemasViaSitre` (Transferência Automática), `PROCESSO_TEAMS`, `AGRUPAMENTO_RULES`, `CATEGORIA_RULES`, `respFrom*`, `computeResponsavelDetalhado`, `computeResponsavel` |
 | 3 | `motores/observacoes-tecnicas.js` | Alertas por GM | `HIGH_RISK_SYSTEMS`, `CRITICAL_SYSTEMS`, `computePreAprovacao` |
 | 4 | `motores/datas.js` | Datas | `setWeekReference`, `detectDateSwap`, `_resolveDayMonth`, `parseDateFixed`, `dateToStr`, `fmtDate`, `dentroDaSemana`, `computeDuracao` |

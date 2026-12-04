@@ -143,7 +143,7 @@ invertido (`_swapDetected = false`). Com menos evidência fica indeterminado.
 `motores/responsaveis.js` — `computeResponsavelDetalhado(row)`
 
 Times possíveis, na ordem de exibição:
-**Aplicação, Transferência Automática, BI, Sist.Terceiros, Citrix, Teccom, Infra, Cloud,
+**Aplicação, Transferência Automática, Dados, Sist.Terceiros, Citrix, Teccom, Infra, Cloud,
 Redes, Segurança, OT, Banco.** O resultado é `"Time1 + Time2"` (ou `—`), e
 **cada time guarda o motivo** (visível no tooltip da prévia e na seção
 "Por que cada time foi atribuído").
@@ -163,9 +163,14 @@ Os sinais são avaliados do mais confiável ao menos:
 O campo vem como `Principal: SIAGO - 14.000.0025 (Aplicação Cliente/Servidor), Afetado: …`
 e é interpretado por `parseSistemas` (papel, nome, código, tipo).
 
+**Sistemas SI/SE ficam de fora destas regras**: são atualizados pela
+Transferência Automática (4.7) e não envolvem o time de Aplicação. As regras
+abaixo olham só os demais sistemas da GM — Aplicação entra se algum deles
+pedir (ex.: SICPG + MSGBA "Serviço do Windows" → Aplicação; SICON sozinho → não).
+
 | Condição | Times |
 |---|---|
-| palavra `bi` | BI |
+| palavra `bi` | Dados |
 | `sofarfat` | Aplicação |
 | `api atendimento`, `aplicação web`, `web service` | Aplicação |
 | `serviço do windows` (sem sofarfat) | Aplicação |
@@ -239,7 +244,7 @@ transferência.
 
 | Situação | Transferência? |
 |---|---|
-| `SICOC - 13.000.0020 (Aplicação Cliente/Servidor)`, `SECAI … (Serviço do Windows)` | Sim (uma) |
+| `SICOC - 13.000.0020 (Aplicação Cliente/Servidor)`, `SECAI … (Serviço do Windows)` | Sim (uma) — e sem Aplicação, se não houver outro sistema |
 | `RM TOTVS`, `FLUIG`, `PROTON` (terceiros) | Não |
 | `SITE XYZ (Aplicação Web)` — nome de mais de uma palavra: é um site | Não |
 | `SIGODPDA` com tipo "Aplicativos de Terceiros/Outros" (terceiro não passa pelo SITRE) | Não |
@@ -251,7 +256,25 @@ na semana (GMEs), só como informação.
 ### 4.8 Múltiplos responsáveis
 
 Se o Responsável final citar mais de um **time distinto** (`Redes: Rafael`
-conta como Redes), entra a observação "Possui múltiplos responsáveis".
+conta como Redes), entra a observação "Possui múltiplos responsáveis". A
+Transferência Automática não conta (é automática, sem pessoa a alocar).
+
+### 4.9 Regras de responsável exclusivo (`motores/regras-especiais.js`)
+
+Definidas pelo comitê. Valem **depois** da classificação acima e a substituem:
+o responsável fica com uma só pessoa ou time; se for preciso envolver mais
+alguém, isso é pedido na reunião de terça. A primeira que se aplicar decide.
+
+| Ordem | Quando | Responsável |
+|---|---|---|
+| 1 | Resp. técnico na lista de **logins exclusivos** (hoje: `DANIEL.LINS`) | Só ele ("Time: Nome") |
+| 2 | Assunto "**Distribuição do arquivo TNSNAMES**" | `Infraestrutura` (a pessoa é alocada na reunião) |
+| 3 | Categoria com **TELECOM** | Só o resp. técnico ("Time: Nome"); sem o login na planilha de logins, `Redes` |
+| 4 | Resp. técnico do **time Citrix** (planilha de logins) | Só ele ("Citrix: Nome") |
+
+"Resp. técnico" é o login da coluna Resp. Técnico (ou o responsável pela
+execução, se a coluna vier vazia). O motivo aparece no painel "Por que cada
+time foi atribuído" como **regra especial do comitê**.
 
 ---
 

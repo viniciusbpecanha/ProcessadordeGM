@@ -12,14 +12,14 @@
 <title>Processador de GMs</title>
 <!-- xlsx-js-style 1.2.0 (fork do SheetJS com estilos de célula), copiado para o
      repositório: assets/vendor/xlsx-js-style (licença Apache-2.0 na pasta). -->
-<script src="assets/vendor/xlsx-js-style/xlsx.bundle.js?v=1.11.1"></script>
-<link rel="icon" type="image/svg+xml" href="assets/img/marca-app.svg?v=1.11.1">
-<link rel="stylesheet" href="assets/css/estilos.css?v=1.11.1">
+<script src="assets/vendor/xlsx-js-style/xlsx.bundle.js?v=1.12.0"></script>
+<link rel="icon" type="image/svg+xml" href="assets/img/marca-app.svg?v=1.12.0">
+<link rel="stylesheet" href="assets/css/estilos.css?v=1.12.0">
 </head>
 <body>
 <header class="m3-appbar" id="appbar">
   <div class="m3-appbar-inner">
-    <img class="app-marca" src="assets/img/marca-app.svg?v=1.11.1" alt="">
+    <img class="app-marca" src="assets/img/marca-app.svg?v=1.12.0" alt="">
     <div>
       <h1>Processador de GMs</h1>
       <div class="sub">Comitê de Mudanças</div>
@@ -43,7 +43,7 @@
       <p>Envie a exportação do SIGMD — datas corrigidas, times classificados e sobreaviso aplicado. Tudo fica no seu navegador.</p>
     </div>
     <div class="dropzone" id="dropzone">
-      <img class="drop-icon" src="assets/img/icones/documento.svg?v=1.11.1" alt="">
+      <img class="drop-icon" src="assets/img/icones/documento.svg?v=1.12.0" alt="">
       <div class="drop-title">Arraste o arquivo de GMs aqui</div>
       <div class="drop-sub">.xml · .xlsx · .xls · .csv</div>
       <button class="m3-btn m3-btn-filled" style="margin-top:16px;" data-acao="abrir-arquivo" data-alvo="fileInput">📁 Selecionar arquivo</button>
@@ -52,7 +52,7 @@
 
     <div class="extras">
       <div class="extra-tile" id="dropzoneResp" title="Arraste aqui ou clique para escolher">
-        <img class="extra-ico" src="assets/img/icones/pessoas.svg?v=1.11.1" alt="">
+        <img class="extra-ico" src="assets/img/icones/pessoas.svg?v=1.12.0" alt="">
         <div class="extra-txt">
           <b>Responsáveis</b> <span class="opc">opcional</span>
           <small>Login · Nome Completo · Time</small>
@@ -62,7 +62,7 @@
         <input type="file" id="fileInputResp" accept=".xlsx,.xls,.csv,.xml">
       </div>
       <div class="extra-tile" id="dropzoneEscala" title="Arraste aqui ou clique para escolher">
-        <img class="extra-ico" src="assets/img/icones/calendario.svg?v=1.11.1" alt="">
+        <img class="extra-ico" src="assets/img/icones/calendario.svg?v=1.12.0" alt="">
         <div class="extra-txt">
           <b>Atualizar escala</b> <span class="opc">opcional</span>
           <small>Planilhas oficiais de Aplicações e/ou Infra — a escala já vem no site</small>
@@ -92,7 +92,7 @@
   </div>
 
   <section class="m3-card chart-section section-gap" id="chartSection">
-    <div class="card-head"><img class="ico-img" src="assets/img/icones/pessoas.svg?v=1.11.1" alt=""><h2>GMs por time responsável</h2></div>
+    <div class="card-head"><img class="ico-img" src="assets/img/icones/pessoas.svg?v=1.12.0" alt=""><h2>GMs por time responsável</h2></div>
     <div class="chart-bars" id="chartBars"></div>
   </section>
 
@@ -104,7 +104,7 @@
 
   <section class="m3-card resp-section section-gap" id="whySection">
     <div class="card-head">
-      <img class="ico-img" src="assets/img/icones/busca.svg?v=1.11.1" alt="">
+      <img class="ico-img" src="assets/img/icones/busca.svg?v=1.12.0" alt="">
       <h2>Por que cada time foi atribuído</h2>
       <p class="hint">Sinais que originaram a classificação, do mais confiável ao menos.</p>
     </div>
@@ -113,7 +113,7 @@
 
   <section class="preview-section section-gap" id="previewSection">
     <div class="section-header">
-      <div class="section-title"><img class="ico-img" src="assets/img/icones/documento.svg?v=1.11.1" alt=""> Prévia <span class="badge" id="badgeCount">0 registros</span></div>
+      <div class="section-title"><img class="ico-img" src="assets/img/icones/documento.svg?v=1.12.0" alt=""> Prévia <span class="badge" id="badgeCount">0 registros</span></div>
       <div id="filterBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
     </div>
     <div class="table-wrap">
@@ -136,7 +136,7 @@
   <!-- ═══ 5. E-MAIL ═══ -->
   <section class="m3-card email-panel section-gap" id="emailPanel">
     <div class="email-panel-header">
-      <div class="email-panel-title" style="display:flex;align-items:center;gap:10px;"><img class="ico-img" src="assets/img/icones/email.svg?v=1.11.1" alt=""> Template de e-mail — GMs da semana</div>
+      <div class="email-panel-title" style="display:flex;align-items:center;gap:10px;"><img class="ico-img" src="assets/img/icones/email.svg?v=1.12.0" alt=""> Template de e-mail — GMs da semana</div>
       <button class="m3-btn m3-btn-tonal" data-acao="email-atualizar">🔄 Atualizar prévia</button>
     </div>
     <div class="email-fields">
@@ -147,7 +147,7 @@
       <div class="field-group"><div class="field-label">Analista Citrix</div><input class="field-input" id="ef_analistaCitrix" placeholder="Nome do analista"></div>
     </div>
     <div class="sob-section">
-      <div class="sob-title"><img class="ico-inline" src="assets/img/icones/relogio.svg?v=1.11.1" alt="">Sobreavisos — Infraestrutura (turnos da semana)</div>
+      <div class="sob-title"><img class="ico-inline" src="assets/img/icones/relogio.svg?v=1.12.0" alt="">Sobreavisos — Infraestrutura (turnos da semana)</div>
       <div class="sob-rows" id="sobRows"></div>
       <button class="m3-btn m3-btn-outlined" style="margin-top:12px;min-height:36px;font-size:13px;" data-acao="email-add-turno">+ Adicionar turno</button>
     </div>
@@ -168,7 +168,7 @@
   <!-- Ciclo de GMs (semana de referência) -->
   <section class="side-card" id="weekPanel">
     <div class="side-head">
-      <img class="side-ico" src="assets/img/icones/relogio.svg?v=1.11.1" alt="">
+      <img class="side-ico" src="assets/img/icones/relogio.svg?v=1.12.0" alt="">
       <h2>Ciclo de GMs</h2>
       <div class="ciclo-nav">
         <button type="button" class="icon-btn" data-acao="ciclo-anterior" title="Ciclo anterior" aria-label="Ciclo anterior">‹</button>
@@ -213,7 +213,7 @@
   <!-- Avisos -->
   <section class="side-card" id="avisosPanel" aria-live="polite">
     <div class="side-head">
-      <img class="side-ico" src="assets/img/icones/mensagem.svg?v=1.11.1" alt="">
+      <img class="side-ico" src="assets/img/icones/mensagem.svg?v=1.12.0" alt="">
       <h2>Avisos</h2>
       <span class="side-badge" id="avisosContagem"></span>
     </div>
@@ -223,7 +223,7 @@
   <!-- Sobreaviso -->
   <section class="side-card" id="sitrePanel">
     <div class="side-head">
-      <img class="side-ico" src="assets/img/icones/pessoas.svg?v=1.11.1" alt="">
+      <img class="side-ico" src="assets/img/icones/pessoas.svg?v=1.12.0" alt="">
       <h2>Sobreaviso</h2>
       <span class="side-badge transf" id="sobreavisoTransf"></span>
     </div>
@@ -244,7 +244,7 @@
     <button type="button" class="icon-btn" data-acao="fechar-dialogo" aria-label="Fechar">✕</button>
   </div>
   <div class="sched-scroll" id="scheduleInfo" style="display:none;"></div>
-  <p class="dialog-nota"><img class="ico-inline" src="assets/img/icones/ideia.svg?v=1.11.1" alt="">Os analistas e o time da Transferência vêm da escala do site (ou da planilha enviada) para os dias do ciclo. Por política da empresa, só nome e um sobrenome.</p>
+  <p class="dialog-nota"><img class="ico-inline" src="assets/img/icones/ideia.svg?v=1.12.0" alt="">Os analistas e o time da Transferência vêm da escala do site (ou da planilha enviada) para os dias do ciclo. Por política da empresa, só nome e um sobrenome.</p>
 </div>
 </dialog>
 
@@ -257,31 +257,32 @@
   <button class="m3-btn m3-btn-text" data-acao="novo-arquivo" title="Começar de novo com outro arquivo">↩️<span class="lbl">Novo arquivo</span></button>
 </div>
 
-<script src="assets/js/versao.js?v=1.11.1"></script>
-<script src="assets/js/util/texto.js?v=1.11.1"></script>
-<script src="assets/js/config/colunas.js?v=1.11.1"></script>
-<script src="assets/js/motores/responsaveis.js?v=1.11.1"></script>
-<script src="assets/js/motores/observacoes-tecnicas.js?v=1.11.1"></script>
-<script src="assets/js/motores/datas.js?v=1.11.1"></script>
-<script src="assets/js/motores/escala-execucao.js?v=1.11.1"></script>
-<script src="assets/js/ui/formatadores.js?v=1.11.1"></script>
-<script src="assets/js/dados/feriados.js?v=1.11.1"></script>
-<script src="assets/js/motores/calendario.js?v=1.11.1"></script>
-<script src="assets/js/motores/solicitante.js?v=1.11.1"></script>
-<script src="assets/js/dados/escala-sobreaviso.js?v=1.11.1"></script>
-<script src="assets/js/ui/ciclo.js?v=1.11.1"></script>
-<script src="assets/js/sobreaviso.js?v=1.11.1"></script>
-<script src="assets/js/processamento.js?v=1.11.1"></script>
-<script src="assets/js/ui/resultados.js?v=1.11.1"></script>
-<script src="assets/js/ui/avisos.js?v=1.11.1"></script>
-<script src="assets/js/exportacao/planilha.js?v=1.11.1"></script>
-<script src="assets/js/exportacao/ata-word.js?v=1.11.1"></script>
-<script src="assets/js/ui/app.js?v=1.11.1"></script>
-<script src="assets/js/entrada/planilha-responsaveis.js?v=1.11.1"></script>
-<script src="assets/js/entrada/planilha-escala.js?v=1.11.1"></script>
-<script src="assets/js/entrada/leitura-arquivo.js?v=1.11.1"></script>
-<script src="assets/js/exportacao/email.js?v=1.11.1"></script>
-<script src="assets/js/ui/tema.js?v=1.11.1"></script>
-<script src="assets/js/ui/acoes.js?v=1.11.1"></script>
+<script src="assets/js/versao.js?v=1.12.0"></script>
+<script src="assets/js/util/texto.js?v=1.12.0"></script>
+<script src="assets/js/config/colunas.js?v=1.12.0"></script>
+<script src="assets/js/motores/responsaveis.js?v=1.12.0"></script>
+<script src="assets/js/motores/regras-especiais.js?v=1.12.0"></script>
+<script src="assets/js/motores/observacoes-tecnicas.js?v=1.12.0"></script>
+<script src="assets/js/motores/datas.js?v=1.12.0"></script>
+<script src="assets/js/motores/escala-execucao.js?v=1.12.0"></script>
+<script src="assets/js/ui/formatadores.js?v=1.12.0"></script>
+<script src="assets/js/dados/feriados.js?v=1.12.0"></script>
+<script src="assets/js/motores/calendario.js?v=1.12.0"></script>
+<script src="assets/js/motores/solicitante.js?v=1.12.0"></script>
+<script src="assets/js/dados/escala-sobreaviso.js?v=1.12.0"></script>
+<script src="assets/js/ui/ciclo.js?v=1.12.0"></script>
+<script src="assets/js/sobreaviso.js?v=1.12.0"></script>
+<script src="assets/js/processamento.js?v=1.12.0"></script>
+<script src="assets/js/ui/resultados.js?v=1.12.0"></script>
+<script src="assets/js/ui/avisos.js?v=1.12.0"></script>
+<script src="assets/js/exportacao/planilha.js?v=1.12.0"></script>
+<script src="assets/js/exportacao/ata-word.js?v=1.12.0"></script>
+<script src="assets/js/ui/app.js?v=1.12.0"></script>
+<script src="assets/js/entrada/planilha-responsaveis.js?v=1.12.0"></script>
+<script src="assets/js/entrada/planilha-escala.js?v=1.12.0"></script>
+<script src="assets/js/entrada/leitura-arquivo.js?v=1.12.0"></script>
+<script src="assets/js/exportacao/email.js?v=1.12.0"></script>
+<script src="assets/js/ui/tema.js?v=1.12.0"></script>
+<script src="assets/js/ui/acoes.js?v=1.12.0"></script>
 </body>
 </html>

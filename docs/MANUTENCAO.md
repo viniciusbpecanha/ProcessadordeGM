@@ -58,6 +58,15 @@ Se for preciso montar uma escala à mão, use o formato simples:
   `detalhe` é opcional, ex.: `'até 13h'` ou `'sem expediente — compensação pelo banco de horas'`). O quadro
   de Avisos lembra quando o período exibido entra num ano sem pontes.
 
+## 3a. Regras de responsável exclusivo
+
+**Arquivo:** `assets/js/motores/regras-especiais.js`.
+
+- **Login exclusivo** (GMs sempre só dele): acrescente o login, em maiúsculas,
+  em `RESP_EXCLUSIVOS_LOGINS` — ex.: `['DANIEL.LINS', 'FULANO.TAL']`.
+- **Assunto com time fixo** (como TNSNAMES): `REGRA_TNSNAMES` e `TIME_TNSNAMES`.
+- A ordem das regras fica em `regraExclusiva()`; a primeira que se aplica decide.
+
 ## 3. Ajustar a classificação de times
 
 **Arquivo:** `assets/js/motores/responsaveis.js`

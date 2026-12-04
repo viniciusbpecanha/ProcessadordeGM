@@ -14,6 +14,7 @@ const SINAL_LABELS = [
   [/^agrupamento /,                    'agrupamento'],
   [/^categoria /,                      'categoria'],
   [/^texto menciona/,                  'texto da GM'],
+  [/^regra especial/,                  'regra especial do comitê'],
 ];
 
 function classificarSinal(motivo) {
