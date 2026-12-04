@@ -213,18 +213,21 @@ function processRows(raw, name) {
     }
     // Store day obs for Word export
     entry['_diaObs'] = diaObs;
-    // — Time de quem abriu a GM (aba Responsabilidades da planilha) —
-    // Login do solicitante; na falta dele, o do responsável técnico.
+    // — Login de referência da GM: coluna responsavel_tecnico —
+    // É ele que aparece na coluna Resp. Técnico, dá o "Área: Nome" da
+    // coluna Responsável, decide as regras exclusivas e define o time na
+    // aba Responsabilidades. O responsável por execução só entra se a
+    // coluna responsavel_tecnico vier vazia; o solicitante não é usado.
+    const loginRT = String(mid['responsavel_tecnico'] || '').trim() || String(mid['responsavel_por_execucao'] || '').trim();
     {
-      const loginAb = String(mid['solicitante'] || '').trim() || String(mid['responsavel_tecnico'] || '').trim();
-      const infoAb  = loginAb ? lookupResponsavel(loginAb) : null;
-      entry['_loginAbertura'] = loginAb;
-      entry['_timeAbertura']  = infoAb && infoAb.time ? infoAb.time.trim() : '';
+      const infoRT = loginRT ? lookupResponsavel(loginRT) : null;
+      entry['_loginRespTecnico'] = loginRT;
+      entry['_timeRespTecnico']  = infoRT && infoRT.time ? infoRT.time.trim() : '';
     }
     // — Enriquecimento via planilha de Responsáveis —
     // Mantém o login na coluna "Resp. Técnico" e adiciona Nome + Time na coluna "Responsável".
     {
-      const _execLogin = String(mid['responsavel_por_execucao']||mid['responsavel_tecnico']||'').trim();
+      const _execLogin = loginRT;
       const _enr = enrichExecutor(_execLogin);
       entry['_executorLogin'] = _execLogin;
       entry['_executorFound'] = _enr.found;
@@ -261,7 +264,6 @@ function processRows(raw, name) {
     // Substituem a classificação: TELECOM, TNSNAMES, logins exclusivos e
     // resp. técnico do time Citrix ficam com uma só pessoa ou time.
     {
-      const loginRT = String(mid['responsavel_tecnico'] || '').trim() || String(mid['responsavel_por_execucao'] || '').trim();
       const excl = regraExclusiva({
         login: loginRT, info: loginRT ? lookupResponsavel(loginRT) : null,
         assunto: mid['assunto'], categoria: mid['categoria'],

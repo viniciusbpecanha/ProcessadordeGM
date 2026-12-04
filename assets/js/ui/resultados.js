@@ -161,7 +161,7 @@ function renderTable(rows) {
         }
         if (col==='Resp. Técnico') {
           const found = row['_executorFound'];
-          const orig  = row['_executorLogin'] || String(v);
+          const orig  = String(v || '') || row['_executorLogin'] || '';
           if (found) {
             const info = row['_executorInfo'] || {};
             const tip = esc((info.nome||'') + (info.time?(' · '+info.time):''));

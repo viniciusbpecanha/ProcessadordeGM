@@ -191,12 +191,11 @@ function downloadResult() {
   XLSX.utils.book_append_sheet(wb, montarAbaSobreaviso(), 'Sobreaviso');
 
   // ── Aba Responsabilidades ──────────────────────────────────────
-  // Cada GM conta uma vez, pelo TIME DE QUEM ABRIU A GM (login do
-  // solicitante, ou do responsável técnico na falta dele, buscado na
-  // planilha de logins). A coluna Responsável da aba GMs continua com a
-  // responsabilidade compartilhada entre os times que atuam na execução.
-  // Sem planilha de logins, conta pelos times classificados (cada GM pode
-  // aparecer em mais de um time).
+  // Cada GM conta uma vez, pelo TIME DO RESP. TÉCNICO (login da coluna
+  // responsavel_tecnico, buscado na planilha de logins). A coluna
+  // Responsável da aba GMs continua com a responsabilidade compartilhada
+  // entre os times que atuam na execução. Sem planilha de logins, conta
+  // pelos times classificados (cada GM pode aparecer em mais de um time).
   const comLogins = Object.keys(RESPONSAVEIS_MAP).length > 0;
   const SEM_TIME  = 'Login não encontrado na planilha de logins';
   const grupos = new Map();   // time → { n, logins:Set }
@@ -205,7 +204,7 @@ function downloadResult() {
     g.n++; if (login) g.logins.add(login); grupos.set(time, g);
   };
   processedRows.forEach(r => {
-    if (comLogins) somar(r['_timeAbertura'] || SEM_TIME, r['_loginAbertura'] || '(sem login)');
+    if (comLogins) somar(r['_timeRespTecnico'] || SEM_TIME, r['_loginRespTecnico'] || '(sem login)');
     else timesDoResponsavel(r['Responsável']).forEach(t => somar(t, ''));
   });
   const teamSorted = [...grupos.entries()].sort((a, b) =>
@@ -214,7 +213,7 @@ function downloadResult() {
 
   const sheet2Data = [
     comLogins
-      ? ['Time de quem abriu a GM', 'Qtd. GMs', '% do Total', 'Logins']
+      ? ['Time do Resp. Técnico', 'Qtd. GMs', '% do Total', 'Logins']
       : ['Time classificado (sem planilha de logins — uma GM pode contar em mais de um time)', 'Qtd. GMs', '% das GMs', ''],
     ...teamSorted.map(([team, g]) => [team, g.n, Number((g.n / total * 100).toFixed(1)),
       comLogins ? [...g.logins].sort().join(', ') : '']),

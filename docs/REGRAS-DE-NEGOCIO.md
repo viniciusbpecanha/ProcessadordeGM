@@ -80,7 +80,15 @@ Se faltar Número da GM ou Assunto, o processamento é abortado com a mensagem
   motor de responsáveis e para reconhecer sistemas nas observações.
 - **Número da GM**: remove o prefixo `GM`, `GM:`, `GM-` etc.; guarda também como número.
 
-### 1.5 Colunas de saída
+### 1.5 Login de referência da GM
+
+A coluna **`responsavel_tecnico`** é o login de referência em todo o sistema:
+coluna Resp. Técnico (tela e planilha), "Área: Nome" na coluna Responsável,
+regras exclusivas do comitê e aba Responsabilidades. O `responsavel_por_execucao`
+só entra se ela vier vazia. A coluna `solicitante` serve apenas à observação
+"Solicitante vazio ou inválido".
+
+### 1.6 Colunas de saída
 
 | Coluna | Prévia | Planilha |
 |---|:-:|:-:|
@@ -227,7 +235,8 @@ Usa a descrição (ou o assunto, na falta dela):
 
 - Colunas aceitas: login = `Login`/`Usuario`/`User`/`Matricula`; nome =
   `Nome Completo`/`Nome`; time = `Time`/`Equipe`/`Area`/`Squad`.
-- Busca o login do **executor** (`responsavel_por_execucao`, ou o responsável técnico).
+- Busca o login da coluna **`responsavel_tecnico`** (o mesmo da coluna Resp. Técnico;
+  o `responsavel_por_execucao` só entra se ela vier vazia). O solicitante não é usado.
 - Achou → acrescenta `"Time: Nome"` ao Responsável e remove o segmento que era só
   o nome desse time (ex.: `Aplicação + Redes` + Maria/Aplicação →
   `Redes + Aplicação: Maria Souza`).
@@ -460,9 +469,8 @@ página sem cache" em vez de ficar vazio.
   zebra e linhas horizontais em cinza.
 - **Sobreaviso**: título, período, tabela Time × Segunda…Domingo; o time da
   Transferência leva "(Transferência)".
-- **Responsabilidades**: cada GM conta **uma vez**, pelo **time de quem abriu a GM**
-  (login do solicitante — ou do responsável técnico, se não houver solicitante —
-  buscado na planilha de logins). Colunas: time, qtd., % do total e os logins.
+- **Responsabilidades**: cada GM conta **uma vez**, pelo **time do Resp. Técnico**
+  (login da coluna `responsavel_tecnico`, buscado na planilha de logins). Colunas: time, qtd., % do total e os logins.
   GMs de logins que não estão na planilha vão para "Login não encontrado na
   planilha de logins". Sem planilha de logins carregada, conta pelos times
   classificados (aí uma GM pode contar em mais de um time). A coluna Responsável

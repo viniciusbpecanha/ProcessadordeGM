@@ -1,6 +1,6 @@
 # Processador de GMs
 
-**Versão atual: 1.12.0** · [o que mudou em cada versão](CHANGELOG.md)
+**Versão atual: 1.12.1** · [o que mudou em cada versão](CHANGELOG.md)
 
 Ferramenta web para o **Comitê de Mudanças**: recebe a exportação de GMs
 (Gestão de Mudanças) do **SIGMD** e devolve, em segundos, a pauta da semana
