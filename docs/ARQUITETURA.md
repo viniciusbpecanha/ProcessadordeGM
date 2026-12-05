@@ -82,6 +82,7 @@ então referências entre arquivos funcionam em qualquer sentido.
 | 13b | `ui/avisos.js` | Quadro de avisos | `renderAvisos`, `feriadosNoPeriodo` |
 | 13 | `ui/resultados.js` | Telas de resultado | `renderWhy`, `renderChart`, `renderFilterBar`, `setFilter`, `renderTable` |
 | 14 | `exportacao/planilha.js` | `.xlsx` | `XLS_C`, `xlsHdr`, `xlsCell`, `montarAbaSobreaviso`, `downloadResult` |
+| 14b | `exportacao/grafico-xlsx.js` | Gráfico nativo do Excel acrescentado ao `.xlsx` pronto (abre o zip com `XLSX.CFB` e grava `xl/charts`, `xl/drawings`, ligações e tipos) | `xlsxComGraficoDeBarras` |
 | 15 | `exportacao/ata-word.js` | `.doc` | `downloadWord` |
 | 16 | `ui/app.js` | Status/reset | `showStatus`, `showError`, `resetApp`, `reprocessar`, `onFiltroSemanaChange` |
 | 17 | `entrada/planilha-responsaveis.js` | Login → nome/time | `RESPONSAVEIS_MAP`, `lookupResponsavel`, `enrichExecutor`, `handleRespFile` |

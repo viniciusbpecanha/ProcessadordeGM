@@ -47,7 +47,9 @@ e escura). Para ajustar, mexa só ali.
 - **Ata (.doc):** títulos e cabeçalhos em grafite, bordas em índigo claro,
   fonte DM Sans (o Word usa Calibri se a DM Sans não estiver instalada).
 - **Planilha (.xlsx):** texto grafite, cabeçalho em índigo claro com linha
-  índigo; corpo neutro para leitura.
+  índigo; corpo neutro para leitura. O gráfico da aba Responsabilidades usa
+  barras em índigo (`#3949AB`), texto grafite e a barra de "Login não
+  encontrado" em cinza (`#A3A9B6`).
 
 ## O que não segue a paleta
 

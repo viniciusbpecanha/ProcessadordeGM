@@ -198,13 +198,16 @@ function downloadResult() {
   // pelos times classificados (cada GM pode aparecer em mais de um time).
   const comLogins = Object.keys(RESPONSAVEIS_MAP).length > 0;
   const SEM_TIME  = 'Login não encontrado na planilha de logins';
-  const grupos = new Map();   // time → { n, logins:Set }
-  const somar = (time, login) => {
-    const g = grupos.get(time) || { n:0, logins:new Set() };
-    g.n++; if (login) g.logins.add(login); grupos.set(time, g);
+  // Coluna Analistas: nome de quem é o resp. técnico, como está na planilha
+  // de logins. Só quando o login não está lá aparece o próprio login.
+  const grupos = new Map();   // time → { n, analistas:Set }
+  const somar = (time, analista) => {
+    const g = grupos.get(time) || { n:0, analistas:new Set() };
+    g.n++; if (analista) g.analistas.add(analista); grupos.set(time, g);
   };
   processedRows.forEach(r => {
-    if (comLogins) somar(r['_timeRespTecnico'] || SEM_TIME, r['_loginRespTecnico'] || '(sem login)');
+    if (comLogins) somar(r['_timeRespTecnico'] || SEM_TIME,
+                         r['_nomeRespTecnico'] || r['_loginRespTecnico'] || '(sem login)');
     else timesDoResponsavel(r['Responsável']).forEach(t => somar(t, ''));
   });
   const teamSorted = [...grupos.entries()].sort((a, b) =>
@@ -213,10 +216,10 @@ function downloadResult() {
 
   const sheet2Data = [
     comLogins
-      ? ['Time do Resp. Técnico', 'Qtd. GMs', '% do Total', 'Logins']
+      ? ['Time do Resp. Técnico', 'Qtd. GMs', '% do Total', 'Analistas']
       : ['Time classificado (sem planilha de logins — uma GM pode contar em mais de um time)', 'Qtd. GMs', '% das GMs', ''],
     ...teamSorted.map(([team, g]) => [team, g.n, Number((g.n / total * 100).toFixed(1)),
-      comLogins ? [...g.logins].sort().join(', ') : '']),
+      comLogins ? [...g.analistas].sort((a, b) => a.localeCompare(b, 'pt-BR')).join(', ') : '']),
     ['', '', '', ''],
     ['Total de GMs processadas', total, comLogins ? 100 : '', ''],
   ];
@@ -235,7 +238,8 @@ function downloadResult() {
   });
 
   for (let R = 0; R < sheet2Data.length; R++) {
-    ws2['!rows'].push({ hpt: R === 0 ? 26 : 18 });
+    const linhasD = R > 0 ? xlsLinhas(sheet2Data[R][3], 58) : 1;
+    ws2['!rows'].push({ hpt: R === 0 ? 26 : Math.max(18, linhasD * 12.6 + 5) });
     const isHdr   = R === 0;
     const isTotal = R === sheet2Data.length - 1;
     const isEmpty = !sheet2Data[R][0] && !sheet2Data[R][1];
@@ -254,8 +258,36 @@ function downloadResult() {
   XLSX.utils.book_append_sheet(wb, ws2, 'Responsabilidades');
 
   const today = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
-  XLSX.writeFile(wb,
-    fileName.replace(/\.(xlsx|xls|csv|xml)$/i, '') + `_PROCESSADO_${today}.xlsx`,
-    { bookSST: false, cellStyles: true }
-  );
+  const nomeArq = fileName.replace(/\.(xlsx|xls|csv|xml)$/i, '') + `_PROCESSADO_${today}.xlsx`;
+  const opcoes  = { bookSST: false, cellStyles: true };
+
+  // Gráfico da aba Responsabilidades: a biblioteca não escreve gráficos,
+  // então ele é acrescentado ao arquivo pronto (ver exportacao/grafico-xlsx.js).
+  // Se algo falhar, a planilha sai igual, só sem o gráfico.
+  try {
+    const bytes = XLSX.write(wb, Object.assign({ type:'array', bookType:'xlsx' }, opcoes));
+    const final = xlsxComGraficoDeBarras(new Uint8Array(bytes), {
+      planilha:  'Responsabilidades',
+      indice:    wb.SheetNames.indexOf('Responsabilidades') + 1,
+      titulo:    comLogins ? 'GMs por time do Resp. Técnico' : 'GMs por time classificado',
+      categorias: teamSorted.map(([t]) => t),
+      valores:    teamSorted.map(([, g]) => g.n),
+      destacarCinza: teamSorted.findIndex(([t]) => t === SEM_TIME),
+      coluna: 5,   // coluna F, ao lado da tabela
+    });
+    baixarArquivo(final, nomeArq,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  } catch (e) {
+    console.warn('Planilha exportada sem o gráfico:', e);
+    XLSX.writeFile(wb, nomeArq, opcoes);
+  }
+}
+
+function baixarArquivo(bytes, nome, tipo) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: tipo }));
+  a.download = nome;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

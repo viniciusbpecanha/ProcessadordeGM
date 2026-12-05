@@ -1,6 +1,6 @@
 # Processador de GMs
 
-**Versão atual: 1.12.1** · [o que mudou em cada versão](CHANGELOG.md)
+**Versão atual: 1.13.0** · [o que mudou em cada versão](CHANGELOG.md)
 
 Ferramenta web para o **Comitê de Mudanças**: recebe a exportação de GMs
 (Gestão de Mudanças) do **SIGMD** e devolve, em segundos, a pauta da semana
@@ -96,7 +96,8 @@ A lista completa de colunas reconhecidas (e seus aliases) está em
     Prev. Início, Prev. Fim, Duração, Situação, Categoria, Responsável, Sistemas,
     Observações Técnicas — com números e datas como tipos reais (ordenáveis) e autofiltro.
   - Aba **Sobreaviso**: escala da semana (time × dia).
-  - Aba **Responsabilidades**: quantidade e % de GMs por time.
+  - Aba **Responsabilidades**: quantidade e % de GMs por time do Resp. Técnico,
+    nomes dos analistas de cada time e um gráfico de barras ao lado.
 - **`<arquivo>_ATA_<data>.doc`** — ata com a escala e um bloco por GM.
 - **Texto de e-mail** — botão **E-mail** na barra flutuante: sobreavisos da semana + GMs agrupadas por time, para baixar em `.txt` ou copiar.
 

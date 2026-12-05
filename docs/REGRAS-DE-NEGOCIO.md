@@ -470,9 +470,18 @@ página sem cache" em vez de ficar vazio.
 - **Sobreaviso**: título, período, tabela Time × Segunda…Domingo; o time da
   Transferência leva "(Transferência)".
 - **Responsabilidades**: cada GM conta **uma vez**, pelo **time do Resp. Técnico**
-  (login da coluna `responsavel_tecnico`, buscado na planilha de logins). Colunas: time, qtd., % do total e os logins.
-  GMs de logins que não estão na planilha vão para "Login não encontrado na
-  planilha de logins". Sem planilha de logins carregada, conta pelos times
+  (login da coluna `responsavel_tecnico`, buscado na planilha de logins). Colunas:
+  time, qtd., % do total e **Analistas** — o nome de cada resp. técnico do time,
+  como está na planilha de logins (sem o login). GMs de logins que não estão na
+  planilha vão para "Login não encontrado na planilha de logins"; nessa linha
+  aparecem os logins, porque não há nome para mostrar.
+  Ao lado da tabela (a partir da coluna F) fica um **gráfico de barras
+  horizontais** nativo do Excel, "GMs por time do Resp. Técnico": uma barra
+  por time, na mesma ordem da tabela (maior em cima), com a quantidade na
+  ponta; a barra de "Login não encontrado" fica em cinza, porque não é um time.
+  O gráfico lê as colunas A e B da aba: se alguém mudar os números no Excel,
+  ele acompanha. É acrescentado por `exportacao/grafico-xlsx.js`; se falhar, a
+  planilha sai igual, só sem o gráfico. Sem planilha de logins carregada, conta pelos times
   classificados (aí uma GM pode contar em mais de um time). A coluna Responsável
   da aba GMs continua com a responsabilidade compartilhada da execução.
 

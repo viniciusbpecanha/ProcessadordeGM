@@ -223,6 +223,7 @@ function processRows(raw, name) {
       const infoRT = loginRT ? lookupResponsavel(loginRT) : null;
       entry['_loginRespTecnico'] = loginRT;
       entry['_timeRespTecnico']  = infoRT && infoRT.time ? infoRT.time.trim() : '';
+      entry['_nomeRespTecnico']  = infoRT && infoRT.nome ? infoRT.nome.trim() : '';
     }
     // — Enriquecimento via planilha de Responsáveis —
     // Mantém o login na coluna "Resp. Técnico" e adiciona Nome + Time na coluna "Responsável".
