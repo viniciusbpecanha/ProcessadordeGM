@@ -512,9 +512,12 @@ depender do processamento da tela.
 | Parte | De onde vem |
 |---|---|
 | Assunto | "Programação de GMs: dd/mm/aaaa a dd/mm/aaaa" — período da linha "Semana de … a …" da aba Sobreaviso; sem ela, o ciclo selecionado na tela (com aviso). Editável na tela |
-| Saudação | "Bom dia" (até 12h), "Boa tarde" (até 18h) ou "Boa noite", pela hora em que o e-mail é gerado |
-| Sobreaviso | Tabela Time × Segunda…Domingo da aba Sobreaviso (linha de cabeçalho começando por "Time"). Sem a aba, o e-mail sai sem ela (com aviso) |
-| Programação das GMs | Tabela resumida: Nº GM, Assunto, Prev. Início, Prev. Fim e Responsável, na ordem da planilha. Aprovadas em verde; **canceladas em vermelho** — GM cujo Responsável ou Situação contém "CANCELADA". O texto traz o total de programadas e de canceladas |
+| Saudação | "Bom dia, equipes." (até 12h), "Boa tarde, equipes." (até 18h) ou "Boa noite, equipes.", pela hora em que o e-mail é gerado |
+| Sobreaviso | Aba Sobreaviso (linha de cabeçalho começando por "Time"), **enxuta**: por time, dias seguidos com a mesma pessoa viram um trecho — "Semana toda: Fulano", "Seg a Sex: Fulano / Sáb e Dom: Beltrano". Sem a aba, o e-mail sai sem ela (com aviso) |
+| Resumo por time | Para cada time do campo Responsável das GMs programadas: quantidade de GMs e os responsáveis. Uma GM com mais de um time conta em cada um. Times que só diferem em acento ou maiúscula somam juntos |
+| Pontos de atenção | Quantas GMs começam de **madrugada** (antes das 06h), no **fim de semana**, são **longas** (mais de 8h entre início e fim) ou têm **mais de um time** (a Transferência não conta como outro time). Cada GM também traz as marcas na coluna Atenção |
+| Programação | GMs programadas **agrupadas por dia** de início ("Terça, 10/11/2026 — 54 GMs"), em ordem de horário: Nº GM, Início, Fim (só a hora, se for no mesmo dia), Assunto, Responsável e Atenção. Texto em preto. GM sem data prevista fica num grupo no fim |
+| Canceladas | Seção própria no fim, em **vermelho**: GM cujo Responsável ou Situação contém "CANCELADA" |
 | Anexo | A própria planilha revisada, exatamente como foi enviada |
 | Destinatários | Em branco: são endereços da empresa e o site é público. Escolhidos no Outlook ao enviar |
 
@@ -525,6 +528,13 @@ Saídas:
   (`Programacao_de_GMs-10-11-2026_a_17-11-2026.eml`).
 - **Copiar e-mail formatado** — copia o corpo em HTML (e texto simples) para
   colar no Outlook; nesse caso a planilha é anexada à mão.
+
+**Leitura do campo Responsável** (editado à mão na revisão): trechos separados
+por "+"; "Time: Nome" (também "Time:Time: Nome"); "Fornecedor X" vira time
+Fornecedor com o nome X; trecho sem ":" é time se esse time aparece como
+"Time: …" em alguma GM, está na lista do sistema ou começa por "Time " — senão
+é uma pessoa, contada em **"Sem time informado"**. Anotações entre parênteses
+no nome, como "(10/11)", são retiradas.
 
 As tabelas usam estilo embutido em cada célula, porque o Outlook ignora CSS
 externo. A aba de GMs é a chamada "GMs" (ou a primeira) e precisa da coluna
