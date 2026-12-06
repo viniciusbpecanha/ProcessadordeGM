@@ -5,12 +5,9 @@
 // time, para ciência de quem é responsável por cada GM. Aqui o usuário
 // envia essa planilha JÁ REVISADA e o sistema monta o e-mail:
 //   - assunto "Programação de GMs: dd/mm/aaaa a dd/mm/aaaa";
-//   - saudação e sobreaviso enxuto (aba Sobreaviso: dias seguidos com a
-//     mesma pessoa viram "Seg a Sex: Fulano");
-//   - resumo por time (quantas GMs e quem são os responsáveis);
-//   - pontos de atenção (madrugada, fim de semana, longas, vários times);
-//   - programação agrupada por dia, em ordem de início;
-//   - canceladas numa seção própria, em vermelho, no fim;
+//   - saudação, tabela de sobreaviso (aba Sobreaviso da planilha);
+//   - programação das GMs em tabela resumida (Nº GM, Assunto, Prev. Início,
+//     Prev. Fim, Responsável), canceladas em vermelho;
 //   - a planilha revisada anexada do jeito que foi enviada.
 // Sai como rascunho .eml (abre no Outlook pronto para enviar) ou copiado
 // para colar. Destinatários ficam em branco: são endereços da empresa e o
@@ -20,9 +17,11 @@
 const POS_COR = {
   texto: '#1C2130', suave: '#4B5262', hdrFundo: '#E8EBF7', hdrLinha: '#3949AB',
   grade: '#D9D9D9', zebra: '#FAFAFA',
+  aprovada: '#1B7F4B',   // verde, como na planilha revisada
   cancelada: '#C00000',  // vermelho
 };
 const POS_COLUNAS = ['Número GM', 'Assunto', 'Prev. Início', 'Prev. Fim', 'Responsável'];
+const POS_ROTULOS = { 'Número GM': 'Nº GM' };
 
 let _posReuniao = null;   // { nomeArquivo, bytes, periodo, gms, sobreaviso, avisos }
 
@@ -111,14 +110,6 @@ function lerPlanilhaRevisada(buffer, nomeArquivo) {
 }
 
 // ── Montagem do e-mail ─────────────────────────────────────────────
-//
-// Ordem do corpo: saudação → sobreaviso (enxuto) → resumo por time →
-// pontos de atenção → programação agrupada por dia → canceladas → anexo.
-
-const POS_DIAS      = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const POS_DIAS_ABR  = { segunda:'Seg', terca:'Ter', quarta:'Qua', quinta:'Qui', sexta:'Sex', sabado:'Sáb', domingo:'Dom' };
-const POS_LIMITE_LONGA_H = 8;     // acima disso a GM é "longa"
-const POS_MADRUGADA_ATE  = 6;     // início antes das 06:00 = madrugada
 
 function _posSaudacao(d = new Date()) {
   const h = d.getHours();
@@ -129,241 +120,53 @@ function posAssuntoPadrao(p) {
   return 'Programação de GMs' + (p.ini ? ': ' + p.ini + ' a ' + p.fim : '');
 }
 
-/** "dd/mm/aaaa hh:mm" → Date (ou null). */
-function _posParseData(t) {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(t || ''));
-  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;
-}
-const _pad2 = n => String(n).padStart(2, '0');
-const _posHora = d => _pad2(d.getHours()) + ':' + _pad2(d.getMinutes());
-const _posDiaMes = d => _pad2(d.getDate()) + '/' + _pad2(d.getMonth() + 1);
-
-const POS_SEM_TIME = 'Sem time informado';
-
-/**
- * Campo Responsável (editado à mão na revisão) → [{ time, nome }].
- * Aceita "Time: Nome", "Time:Time: Nome" (time repetido), "Fornecedor X" /
- * "Fornecedor: X" (time Fornecedor, nome X) e um trecho sem ":" — que é time
- * se estiver em `conhecidos` (times escritos como "Time: Nome" em alguma GM
- * da planilha ou da lista do sistema) ou começar por "Time " ("Time Projeto");
- * senão é o nome de uma pessoa sem time.
- * Anotações entre parênteses no nome, como "(10/11)", saem.
- */
-function _posSegmentos(resp, conhecidos) {
-  const limpa = t => String(t || '').replace(/\s+/g, ' ').trim();
-  const nomeLimpo = t => limpa(String(t || '').replace(/\([^)]*\)/g, ' '));
-  return String(resp || '').split('+').map(limpa).filter(Boolean).map(seg => {
-    const forn = /^fornecedor\b\s*:?\s*(.*)$/i.exec(seg);
-    if (forn) return { time: 'Fornecedor', nome: nomeLimpo(forn[1]) };
-    const partes = seg.split(':').map(limpa).filter(Boolean);
-    if (partes.length === 1) {
-      return conhecidos && !conhecidos.has(_posNorm(partes[0])) && !/^time\s/i.test(partes[0])
-        ? { time: POS_SEM_TIME, nome: nomeLimpo(partes[0]) }
-        : { time: partes[0], nome: '' };
-    }
-    return { time: partes[0], nome: nomeLimpo(partes[partes.length - 1]) };
-  });
-}
-
-/** Times reconhecidos: os escritos como "Time: …" na planilha + a lista do sistema. */
-function _posTimesConhecidos(gms) {
-  const set = new Set((typeof TEAM_ORDER !== 'undefined' ? TEAM_ORDER : []).map(_posNorm));
-  ['transferencia', 'fornecedor'].forEach(t => set.add(t));
-  gms.forEach(g => String(g['Responsável'] || '').split('+').forEach(seg => {
-    const i = seg.indexOf(':');
-    if (i > 0) set.add(_posNorm(seg.slice(0, i)));
-  }));
-  return set;
-}
-
-/** Etiquetas de atenção de uma GM (madrugada, fim de semana, longa, vários times). */
-function _posAtencao(g) {
-  const t = [];
-  if (g.ini) {
-    if (g.ini.getHours() < POS_MADRUGADA_ATE) t.push('madrugada');
-    if (g.ini.getDay() === 0 || g.ini.getDay() === 6) t.push('fim de semana');
-    if (g.fim && (g.fim - g.ini) / 3600000 > POS_LIMITE_LONGA_H) {
-      const h = Math.round((g.fim - g.ini) / 3600000);
-      t.push('longa (' + h + 'h)');
-    }
-  }
-  // A Transferência acompanha muitas GMs e não conta como "outro time".
-  const times = new Set(g.segs.map(x => x.time).filter(x => !/transfer/i.test(x) && x !== POS_SEM_TIME).map(_posNorm));
-  if (times.size > 1) t.push(times.size + ' times');
-  return t;
-}
-
-/** Sobreaviso enxuto: por time, dias seguidos com a mesma pessoa viram um trecho. */
-function _posSobreavisoEnxuto(sob) {
-  const dias = sob.cab.slice(1).map(d => POS_DIAS_ABR[_posNorm(d)] || d);
-  return sob.linhas.map(l => {
-    const nomes = l.slice(1);
-    const trechos = [];
-    nomes.forEach((n, i) => {
-      const ult = trechos[trechos.length - 1];
-      if (ult && ult.nome === n) ult.fim = i; else trechos.push({ nome: n, ini: i, fim: i });
-    });
-    const rot = tr => tr.ini === 0 && tr.fim === dias.length - 1 ? 'Semana toda'
-                    : tr.ini === tr.fim ? dias[tr.ini]
-                    : tr.fim === tr.ini + 1 ? dias[tr.ini] + ' e ' + dias[tr.fim]
-                    : dias[tr.ini] + ' a ' + dias[tr.fim];
-    return { time: l[0], trechos: trechos.filter(tr => tr.nome).map(tr => ({ quando: rot(tr), nome: tr.nome })) };
-  });
-}
-
-/**
- * Resumo por time: GMs programadas (uma GM conta em cada time que atua) e
- * responsáveis. Times iguais sem diferença de acento/maiúscula ("Transferencia"
- * e "Transferência") somam juntos, com o nome escrito como apareceu primeiro.
- */
-function _posResumoTimes(prog) {
-  const mapa = new Map();
-  prog.forEach(g => {
-    const vistos = new Set();
-    g.segs.forEach(({ time, nome }) => {
-      const chave = _posNorm(time);
-      const r = mapa.get(chave) || { time, n: 0, nomes: new Set() };
-      if (!vistos.has(chave)) { r.n++; vistos.add(chave); }
-      if (nome) r.nomes.add(nome);
-      mapa.set(chave, r);
-    });
-  });
-  return [...mapa.values()].sort((a, b) => (a.time === POS_SEM_TIME) - (b.time === POS_SEM_TIME)
-                                          || b.n - a.n || a.time.localeCompare(b.time, 'pt-BR'));
-}
-
-// Estilos embutidos (o Outlook ignora CSS externo).
-const _PS = {
-  th: `padding:6px 10px;text-align:left;font-weight:bold;color:${POS_COR.texto};background:${POS_COR.hdrFundo};border-bottom:2px solid ${POS_COR.hdrLinha};white-space:nowrap;`,
-  td: `padding:5px 10px;border-bottom:1px solid ${POS_COR.grade};vertical-align:top;color:${POS_COR.texto};`,
-  dia: `padding:10px 10px 5px;font-weight:bold;font-size:11pt;color:${POS_COR.hdrLinha};border-bottom:1px solid ${POS_COR.hdrLinha};`,
-  tabela: 'border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10.5pt;',
-  h: `margin:18px 0 8px 0;font-size:12pt;font-weight:bold;color:${POS_COR.texto};`,
-  p: 'margin:0 0 12px 0;',
-  atencao: `font-weight:bold;color:${POS_COR.texto};white-space:nowrap;`,
-};
-const _posTd = (conteudo, extra = '') => `<td style="${_PS.td}${extra}">${conteudo}</td>`;
-const _posTh = c => `<th style="${_PS.th}">${esc(c)}</th>`;
-const _posZebra = i => i % 2 === 1 ? `background:${POS_COR.zebra};` : '';
-
-/** Linhas (HTML) de GMs: Nº, Início, Fim, Assunto, Responsável, Atenção. */
-function _posLinhasGM(lista, cor, comDiaNoInicio) {
-  return lista.map((g, i) => {
-    const z = _posZebra(i) + (cor ? `color:${cor};` : '');
-    const ini = g.ini ? (comDiaNoInicio ? _posDiaMes(g.ini) + ' ' : '') + _posHora(g.ini) : g['Prev. Início'];
-    const fim = g.fim ? (g.ini && g.fim.toDateString() === g.ini.toDateString() ? _posHora(g.fim) : _posDiaMes(g.fim) + ' ' + _posHora(g.fim)) : g['Prev. Fim'];
-    return '<tr>'
-      + _posTd(esc(g['Número GM']), z + 'font-weight:bold;white-space:nowrap;')
-      + _posTd(esc(ini), z + 'white-space:nowrap;')
-      + _posTd(esc(fim), z + 'white-space:nowrap;')
-      + _posTd(esc(g['Assunto']), z)
-      + _posTd(esc(g['Responsável']), z)
-      + _posTd(esc(g.atencao.join(' · ')), z + _PS.atencao)
-      + '</tr>';
-  }).join('');
-}
-const POS_CAB_GM = ['Nº GM', 'Início', 'Fim', 'Assunto', 'Responsável', 'Atenção'];
-
-/** { html, texto, nProg, nCanc } do corpo do e-mail. */
-function montarEmailPosReuniao(dados) {
-  const conhecidos = _posTimesConhecidos(dados.gms.filter(g => !g.cancelada));
-  const gms = dados.gms.map(g => {
-    const x = Object.assign({}, g, {
-      ini: _posParseData(g['Prev. Início']), fim: _posParseData(g['Prev. Fim']),
-      segs: g.cancelada ? [] : _posSegmentos(g['Responsável'], conhecidos),
-    });
-    x.atencao = g.cancelada ? [] : _posAtencao(x);
-    return x;
-  });
-  const porInicio = (a, b) => (a.ini ? a.ini.getTime() : Infinity) - (b.ini ? b.ini.getTime() : Infinity)
-                           || String(a['Número GM']).localeCompare(String(b['Número GM']), undefined, { numeric: true });
-  const prog = gms.filter(g => !g.cancelada).sort(porInicio);
-  const canc = gms.filter(g => g.cancelada).sort(porInicio);
-  const pl = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
-
-  const saud = _posSaudacao() + ', equipes.';
-  let html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:${POS_COR.texto};">`
-           + `<p style="${_PS.p}">${esc(saud)}</p>`;
-  let texto = saud + '\n\n';
-
-  // Sobreaviso (enxuto)
-  if (dados.sobreaviso) {
-    const sob = _posSobreavisoEnxuto(dados.sobreaviso);
-    html += `<p style="${_PS.p}">Seguem os sobreavisos desta semana:</p>`
-      + `<table cellpadding="0" cellspacing="0" style="${_PS.tabela}"><thead><tr>${_posTh('Time')}${_posTh('Sobreaviso')}</tr></thead><tbody>`
-      + sob.map((s, i) => '<tr>' + _posTd(esc(s.time), _posZebra(i) + 'font-weight:bold;white-space:nowrap;')
-          + _posTd(s.trechos.map(t => `<span style="color:${POS_COR.suave};">${esc(t.quando)}:</span> ${esc(t.nome)}`).join('<br>'),
-                   _posZebra(i) + 'white-space:nowrap;') + '</tr>').join('')
-      + '</tbody></table>';
-    texto += 'Seguem os sobreavisos desta semana:\n'
-      + sob.map(s => '- ' + s.time + ': ' + s.trechos.map(t => t.quando + ': ' + t.nome).join('; ')).join('\n') + '\n\n';
-  }
-
-  // Resumo por time
-  const resumo = _posResumoTimes(prog);
-  const totalTxt = pl(prog.length, 'GM programada', 'GMs programadas')
-                 + (canc.length ? ' e ' + pl(canc.length, 'cancelada', 'canceladas') : '');
-  html += `<p style="${_PS.h}">Resumo por time</p>`
-    + `<p style="${_PS.p}">${esc(totalTxt)} nesta semana. Uma GM com mais de um time conta em cada um deles.</p>`
-    + `<table cellpadding="0" cellspacing="0" style="${_PS.tabela}"><thead><tr>${_posTh('Time')}${_posTh('GMs')}${_posTh('Responsáveis')}</tr></thead><tbody>`
-    + resumo.map((r, i) => '<tr>' + _posTd(esc(r.time), _posZebra(i) + 'font-weight:bold;white-space:nowrap;')
-        + _posTd(String(r.n), _posZebra(i) + 'text-align:center;')
-        + _posTd(esc([...r.nomes].sort((a, b) => a.localeCompare(b, 'pt-BR')).join(', ')), _posZebra(i)) + '</tr>').join('')
+/** Tabela com estilo embutido (o Outlook ignora CSS externo); semQuebra = colunas sem quebra de linha. */
+function _posTabela(cab, linhas, estiloLinha, semQuebra = () => false) {
+  const th = `padding:6px 10px;text-align:left;font-weight:bold;color:${POS_COR.texto};`
+           + `background:${POS_COR.hdrFundo};border-bottom:2px solid ${POS_COR.hdrLinha};`;
+  const td = `padding:5px 10px;border-bottom:1px solid ${POS_COR.grade};vertical-align:top;`;
+  return `<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10.5pt;">`
+    + '<thead><tr>' + cab.map(c => `<th style="${th}">${esc(c)}</th>`).join('') + '</tr></thead><tbody>'
+    + linhas.map((l, i) => {
+        const extra = estiloLinha ? estiloLinha(i) : '';
+        const fundo = i % 2 === 1 ? `background:${POS_COR.zebra};` : '';
+        return '<tr>' + l.map((c, j) => `<td style="${td}${fundo}${j === 0 ? 'font-weight:bold;' : ''}${semQuebra(j) ? 'white-space:nowrap;' : ''}${extra}">${esc(c)}</td>`).join('') + '</tr>';
+      }).join('')
     + '</tbody></table>';
-  texto += 'Resumo por time (' + totalTxt + '):\n'
-    + resumo.map(r => '- ' + r.time + ': ' + r.n + (r.nomes.size ? ' (' + [...r.nomes].join(', ') + ')' : '')).join('\n') + '\n\n';
+}
 
-  // Pontos de atenção
-  const conta = re => prog.filter(g => g.atencao.some(t => re.test(t))).length;
-  const pontos = [
-    [conta(/^madrugada/), 'na madrugada (início antes das 06h)'],
-    [conta(/^fim de semana/), 'no fim de semana'],
-    [conta(/^longa/), `longas (mais de ${POS_LIMITE_LONGA_H}h)`],
-    [conta(/times$/), 'com mais de um time'],
-  ].filter(([n]) => n);
-  if (pontos.length) {
-    html += `<p style="${_PS.h}">Pontos de atenção</p><ul style="margin:0 0 12px 18px;padding:0;">`
-      + pontos.map(([n, t]) => `<li style="margin:0 0 3px 0;"><b>${n}</b> ${pl(n, 'GM', 'GMs').replace(/^\d+ /, '')} ${esc(t)}</li>`).join('')
-      + '</ul><p style="' + _PS.p + `color:${POS_COR.suave};">Estão marcadas na coluna Atenção da programação abaixo.</p>`;
-    texto += 'Pontos de atenção:\n' + pontos.map(([n, t]) => '- ' + pl(n, 'GM', 'GMs') + ' ' + t).join('\n') + '\n\n';
+/** { html, texto } do corpo do e-mail. */
+function montarEmailPosReuniao(dados) {
+  const { gms, sobreaviso } = dados;
+  const nCanc = gms.filter(g => g.cancelada).length;
+  const nProg = gms.length - nCanc;
+  const p = (t, extra = '') => `<p style="margin:0 0 12px 0;${extra}">${t}</p>`;
+
+  let html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:${POS_COR.texto};">`
+    + p(esc(_posSaudacao()) + ',');
+  let texto = _posSaudacao() + ',\n\n';
+
+  if (sobreaviso) {
+    html += p('Seguem os sobreavisos desta semana:')
+          + _posTabela(sobreaviso.cab, sobreaviso.linhas, null, () => true) + '<br>';
+    texto += 'Seguem os sobreavisos desta semana:\n\n'
+           + [sobreaviso.cab, ...sobreaviso.linhas].map(l => l.join('\t')).join('\n') + '\n\n';
   }
 
-  // Programação por dia
-  html += `<p style="${_PS.h}">Programação das GMs por dia</p>`
-    + `<table cellpadding="0" cellspacing="0" style="${_PS.tabela}"><thead><tr>${POS_CAB_GM.map(_posTh).join('')}</tr></thead><tbody>`;
-  texto += 'Programação das GMs por dia:\n';
-  const grupos = [];
-  prog.forEach(g => {
-    const chave = g.ini ? g.ini.toDateString() : 'sem-data';
-    const ult = grupos[grupos.length - 1];
-    if (ult && ult.chave === chave) ult.itens.push(g); else grupos.push({ chave, d: g.ini, itens: [g] });
-  });
-  grupos.forEach(gr => {
-    const titulo = (gr.d ? POS_DIAS[gr.d.getDay()] + ', ' + _posDiaMes(gr.d) + '/' + gr.d.getFullYear() : 'Sem data prevista')
-                 + ' — ' + pl(gr.itens.length, 'GM', 'GMs');
-    html += `<tr><td colspan="${POS_CAB_GM.length}" style="${_PS.dia}">${esc(titulo)}</td></tr>` + _posLinhasGM(gr.itens, '', false);
-    texto += '\n' + titulo + '\n' + gr.itens.map(g => [g['Número GM'], g['Prev. Início'], g['Prev. Fim'], g['Assunto'], g['Responsável'], g.atencao.join(', ')].join('\t')).join('\n') + '\n';
-  });
-  html += '</tbody></table>';
+  const resumo = `<b>${nProg}</b> GM${nProg === 1 ? '' : 's'} programada${nProg === 1 ? '' : 's'}`
+    + (nCanc ? ` e <b style="color:${POS_COR.cancelada};">${nCanc} cancelada${nCanc === 1 ? '' : 's'}</b> (em vermelho)` : '')
+    + '. A planilha completa segue em anexo.';
+  html += p('E a programação das GMs: ' + resumo)
+        + _posTabela(POS_COLUNAS.map(c => POS_ROTULOS[c] || c),
+                     gms.map(g => POS_COLUNAS.map(c => g[c])),
+                     i => `color:${gms[i].cancelada ? POS_COR.cancelada : POS_COR.aprovada};`,
+                     j => j !== 1 && j !== 4)   // Assunto e Responsável quebram; nº e datas não
+        + '</div>';
+  texto += 'E a programação das GMs: ' + resumo.replace(/<[^>]+>/g, '') + '\n\n'
+         + [POS_COLUNAS.map(c => POS_ROTULOS[c] || c), ...gms.map(g => POS_COLUNAS.map(c => g[c]))]
+             .map(l => l.join('\t')).join('\n') + '\n';
 
-  // Canceladas
-  if (canc.length) {
-    html += `<p style="${_PS.h}color:${POS_COR.cancelada};">Canceladas (${canc.length})</p>`
-      + `<table cellpadding="0" cellspacing="0" style="${_PS.tabela}"><thead><tr>${POS_CAB_GM.slice(0, 4).map(_posTh).join('')}</tr></thead><tbody>`
-      + canc.map((g, i) => {
-          const z = _posZebra(i) + `color:${POS_COR.cancelada};`;
-          return '<tr>' + _posTd(esc(g['Número GM']), z + 'font-weight:bold;white-space:nowrap;')
-            + _posTd(esc(g.ini ? _posDiaMes(g.ini) + ' ' + _posHora(g.ini) : g['Prev. Início']), z + 'white-space:nowrap;')
-            + _posTd(esc(g.fim ? _posDiaMes(g.fim) + ' ' + _posHora(g.fim) : g['Prev. Fim']), z + 'white-space:nowrap;')
-            + _posTd(esc(g['Assunto']), z) + '</tr>';
-        }).join('')
-      + '</tbody></table>';
-    texto += '\nCanceladas (' + canc.length + '):\n' + canc.map(g => [g['Número GM'], g['Prev. Início'], g['Assunto']].join('\t')).join('\n') + '\n';
-  }
-
-  html += `<p style="${_PS.p}margin-top:16px;">A planilha completa segue em anexo.</p></div>`;
-  texto += '\nA planilha completa segue em anexo.\n';
-  return { html, texto, nProg: prog.length, nCanc: canc.length };
+  return { html, texto, nProg, nCanc };
 }
 
 // ── Rascunho .eml ──────────────────────────────────────────────────
