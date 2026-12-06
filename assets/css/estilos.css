@@ -684,6 +684,20 @@ td:has(.obs-cell){white-space:normal;vertical-align:top;}
   transition:border-color var(--dur-short) var(--motion-emphasized),background-color var(--dur-short);}
 .extra-tile:hover,.extra-tile.drag-over{border-color:var(--primary);background:var(--surface-c);}
 .extra-tile.drag-over{border-style:solid;}
+.extra-tile-larga{grid-column:1/-1;}
+/* E-mail pós-reunião: a prévia imita o corpo do e-mail (fundo branco também no tema escuro) */
+.pos-resumo{font-size:14px;color:var(--on-surface);margin-bottom:14px;}
+.pos-aviso{margin-top:6px;font-size:13px;color:var(--on-surface-variant);}
+.pos-assunto{grid-column:1/-1;}
+.pos-dica{font-size:12px;color:var(--on-surface-variant);margin-top:8px;}
+.pos-preview{background:#fff;color:#1C2130;border:1px solid var(--outline-variant);border-radius:12px;
+  padding:18px;max-height:520px;overflow:auto;}
+/* Sem herdar o estilo das tabelas do site: a prévia mostra o e-mail como ele vai */
+.pos-preview table{width:auto;font-size:inherit;}
+.pos-preview thead tr{background:none;}
+.pos-preview th{text-transform:none;letter-spacing:normal;font-size:inherit;white-space:nowrap;position:static;}
+.pos-preview td{max-width:none;overflow:visible;white-space:normal;color:inherit;}
+.pos-preview tbody tr:hover{background:none;}
 .extra-ico{width:34px;height:34px;flex-shrink:0;}
 .extra-txt{flex:1;min-width:0;font-size:13px;line-height:18px;}
 .extra-txt small{display:block;font-size:11.5px;color:var(--on-surface-variant);margin-top:2px;}

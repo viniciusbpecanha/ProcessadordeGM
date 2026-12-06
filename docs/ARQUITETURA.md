@@ -89,6 +89,7 @@ então referências entre arquivos funcionam em qualquer sentido.
 | 17b | `entrada/planilha-escala.js` | Planilhas da escala de sobreaviso (oficiais de Aplicações e Infra, ou simples) | `lerPlanilhaEscala`, `_detectarFormato`, `_escalaDosTurnos`, `montarEscala`, `handleEscalaFiles`, `ativarEscala`, `removerEscala`, `restaurarEscalaSalva` |
 | 18 | `entrada/leitura-arquivo.js` | Leitura de arquivos | `decodeTextBuffer`, `lerPlanilha` (corrige codificação de CSV), `parseGmsXml`, `handleFile` |
 | 19 | `exportacao/email.js` | E-mail semanal | `EMAIL_SECTIONS`, `DEFAULT_SOB_INFRA`, `toggleEmailPanel`, `generateEmailPreview`, `downloadEmailTxt`, `copyEmail` |
+| 19b | `exportacao/email-pos-reuniao.js` | E-mail de programação pós-reunião a partir da planilha revisada: rascunho `.eml` com anexo ou cópia formatada | `lerPlanilhaRevisada`, `montarEmailPosReuniao`, `montarEml`, `handleRevisadaFile`, `baixarEmlPosReuniao`, `copiarEmailPosReuniao` |
 | 20 | `ui/tema.js` | Tema e app bar | `toggleTheme`, `syncThemeButton`, `initTheme` |
 | 21 | `ui/acoes.js` | Liga botões e campos às funções (`data-acao`), sem eventos no HTML | `ACOES_CLIQUE` |
 

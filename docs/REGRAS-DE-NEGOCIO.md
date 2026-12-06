@@ -500,3 +500,33 @@ agrupadas por seção (Transferências, Aplicação, M365/AD, Citrix, Cloud, Inf
 Redes, Banco, Segurança, OT, Back Office, Backup, Dev, Cancelada), casando
 palavras-chave no campo Responsável (OT como palavra inteira). Aberto pelo botão
 **E-mail** da barra flutuante; pode ser baixado em `.txt` ou copiado.
+
+### 9.4 E-mail de programação pós-reunião (`exportacao/email-pos-reuniao.js`)
+
+Último passo da semana. A planilha processada passa pela revisão técnica dos
+times, é ajustada na reunião de terça (09:30) e então segue por e-mail para
+ciência de cada responsável. No quadro **"Depois da reunião: e-mail de
+programação"** o usuário envia essa planilha **já revisada**; tudo sai dela, sem
+depender do processamento da tela.
+
+| Parte | De onde vem |
+|---|---|
+| Assunto | "Programação de GMs: dd/mm/aaaa a dd/mm/aaaa" — período da linha "Semana de … a …" da aba Sobreaviso; sem ela, o ciclo selecionado na tela (com aviso). Editável na tela |
+| Saudação | "Bom dia" (até 12h), "Boa tarde" (até 18h) ou "Boa noite", pela hora em que o e-mail é gerado |
+| Sobreaviso | Tabela Time × Segunda…Domingo da aba Sobreaviso (linha de cabeçalho começando por "Time"). Sem a aba, o e-mail sai sem ela (com aviso) |
+| Programação das GMs | Tabela resumida: Nº GM, Assunto, Prev. Início, Prev. Fim e Responsável, na ordem da planilha. Aprovadas em verde; **canceladas em vermelho** — GM cujo Responsável ou Situação contém "CANCELADA". O texto traz o total de programadas e de canceladas |
+| Anexo | A própria planilha revisada, exatamente como foi enviada |
+| Destinatários | Em branco: são endereços da empresa e o site é público. Escolhidos no Outlook ao enviar |
+
+Saídas:
+- **Rascunho do Outlook (`.eml`)** — abre como e-mail novo (cabeçalho
+  `X-Unsent: 1`), com assunto, corpo formatado e anexo; basta escolher os
+  destinatários e enviar. Nome do arquivo sem acentos
+  (`Programacao_de_GMs-10-11-2026_a_17-11-2026.eml`).
+- **Copiar e-mail formatado** — copia o corpo em HTML (e texto simples) para
+  colar no Outlook; nesse caso a planilha é anexada à mão.
+
+As tabelas usam estilo embutido em cada célula, porque o Outlook ignora CSS
+externo. A aba de GMs é a chamada "GMs" (ou a primeira) e precisa da coluna
+"Número GM"; datas vindas como número do Excel são formatadas como
+`dd/mm/aaaa hh:mm`.

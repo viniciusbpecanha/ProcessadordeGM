@@ -17,6 +17,8 @@ const ACOES_CLIQUE = {
   'email-add-turno':   () => addSobRow(),
   'email-baixar':      () => downloadEmailTxt(),
   'email-copiar':      el => copyEmail(el),
+  'pos-baixar-eml':    () => baixarEmlPosReuniao(),
+  'pos-copiar':        el => copiarEmailPosReuniao(el),
   'descartar-escala':  () => removerEscala(),
   'abrir-arquivo':     el => { const alvo = document.getElementById(el.dataset.alvo); if (alvo) alvo.click(); },
   'sitre-toggle':      el => toggleSitreTeam(el.dataset.time, el),
