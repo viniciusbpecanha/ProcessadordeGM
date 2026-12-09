@@ -75,6 +75,7 @@ então referências entre arquivos funcionam em qualquer sentido.
 | 7 | `dados/feriados.js` | Feriados fixos, móveis e pontes da empresa | `FERIADOS_FIXOS`, `FERIADOS_MOVEIS`, `PONTES_EMPRESA` |
 | 10 | `dados/escala-sobreaviso.js` | Escala embutida, **gerada** por `ferramentas/gerar_escala_embutida.py` | `ESCALA_EMBUTIDA`, `ESCALA_EMBUTIDA_FONTES` |
 | 8 | `motores/calendario.js` | Feriados por ano (Páscoa calculada), feriado/fim de semana | `domingoDePascoa`, `feriadosDoAno`, `feriadosDoDia`, `isFeriado`, `feriadosLocaisDoDia`, `observacaoDia`, `rotuloAbrangencia` |
+| 8c | `motores/escala-aplicacao.js` | Escala do time de Aplicação por tipo de GM e dia de execução (ex.: Sensedia) | `ESCALA_APLICACAO`, `escalaAplicacao`, `aplicarNomeAplicacao` |
 | 9 | `motores/solicitante.js` | Login do solicitante | `SOLICITANTE_INVALIDOS`, `validarSolicitante` |
 | 10b | `ui/ciclo.js` | Ciclo de GMs (terça 09:30 → terça 07:00): detecção pela data de hoje, navegação, semana especial, padrão | `cicloDe`, `fimParaInicio`, `definirCiclo`, `moverCiclo`, `ordemDiasDoCiclo`, `textoPeriodoCiclo` |
 | 11 | `sobreaviso.js` | Grade da escala e resumo lateral | `SCHEDULE_DAILY`, `SITRE_ESCALA`, `SITRE_TRANSFER`, `applyScheduleForWeek`, `renderSobreavisoResumo`, `buildSitreInputs`, `toggleSitreTeam`, `getSitreAtivos` |

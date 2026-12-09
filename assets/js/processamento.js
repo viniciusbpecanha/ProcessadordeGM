@@ -275,6 +275,29 @@ function processRows(raw, name) {
         entry['_regraEspecial'] = excl.motivo;
       }
     }
+    // — Escala do time de Aplicação por tipo de GM e dia (motores/escala-aplicacao.js) —
+    // Ex.: GMs de Sensedia ganham o analista do dia da execução. Não vale
+    // quando uma regra exclusiva do comitê já decidiu o responsável.
+    if (!entry['_regraEspecial']) {
+      const loginSol = String(mid['solicitante'] || '').trim();
+      const esc = escalaAplicacao({
+        campos: { assunto: mid['assunto'], descricao: mid['descricao'], sistemas: mid['sistemas'],
+                  agrupamento: mid['agrupamento'], processos_envolvidos: mid['processos_envolvidos'] },
+        data: iniDateObj,
+        abertaPor: [loginRT, loginSol].filter(Boolean).map(l => lookupResponsavel(l)),
+      });
+      if (esc) {
+        entry['_escalaAplicacao'] = esc.motivo;
+        if (esc.nome) {
+          entry['Responsável'] = aplicarNomeAplicacao(entry['Responsável'], esc.nome);
+          const fontes = entry['_respFontes'] || [];
+          const fApp = fontes.find(f => f.time === 'Aplicação');
+          if (fApp) fApp.motivos.push(esc.motivo); else fontes.push({ time: 'Aplicação', motivos: [esc.motivo] });
+          entry['_respFontes'] = fontes;
+        }
+        extraObs.push(esc.motivo);
+      }
+    }
     // — Observação final: múltiplos responsáveis (depende da coluna Responsável final) —
     {
       const respFinal = String(entry['Responsável']||'').trim();

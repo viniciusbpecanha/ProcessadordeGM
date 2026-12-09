@@ -287,6 +287,36 @@ time foi atribuído" como **regra especial do comitê**.
 
 ---
 
+### 4.10 Escala do time de Aplicação por tipo de GM (`motores/escala-aplicacao.js`)
+
+Alguns tipos de GM do time de Aplicação têm analista definido pelo **dia em que
+a GM será executada** (data de Prev. Início). A regra roda depois das regras
+exclusivas (4.9) e só quando nenhuma delas decidiu o responsável.
+
+**Sensedia (API Gateway)** — GM que cita "Sensedia" no assunto, descrição,
+sistemas, agrupamento ou processos envolvidos:
+
+| Dia da execução | Analista |
+|---|---|
+| Segunda e quinta | Ghullite Tacone |
+| Terça e quarta | Tiago Andrade |
+| Sexta | Revezamento semanal: 11/12/2026 Ghullite, 18/12/2026 Tiago, e assim por diante |
+| Sábado e domingo | Sem escala: a GM recebe a observação "definir na reunião" |
+
+- GM **aberta por Ghullite ou Tiago** (resp. técnico ou solicitante) fica com
+  quem abriu, em qualquer dia. Eles são reconhecidos pelo nome na planilha de
+  logins; sem ela, vale só a escala do dia.
+- Na coluna Responsável entra "Aplicação: Nome" no lugar de um "Aplicação"
+  genérico; os outros times continuam. Se a pessoa já está na coluna, não se
+  repete. Com a planilha de logins, aparece o nome como está nela.
+- A Observação Técnica registra a escala aplicada, por exemplo
+  "Sensedia (API Gateway): Tiago Andrade (escala de terça)".
+
+Para acrescentar outro tipo de GM, copie o bloco de `ESCALA_APLICACAO` no
+começo do arquivo e ajuste a expressão de detecção, os analistas, os dias e o
+revezamento da sexta (se houver). Os nomes ficam com nome e um sobrenome
+(regra de dados da empresa).
+
 ## 5. Escala de sobreaviso
 
 `entrada/planilha-escala.js`, `sobreaviso.js`
